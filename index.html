@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1238d6">
+<meta name="description" content="Dahiliye asistanları için hesaplayıcılar ve acil protokoller — çevrimdışı çalışır.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dahiliye Cebi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Dahiliye Cebi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a ward reference used at 3 a.m. — fast, exact, calm
+   IDEA the white-coat pocket card crossed with a bedside monitor readout
+   PICTURE the live result as a monitor field: huge value, coloured by risk, a meter, the worked figures
+   COLOUR white ground, near-black ink, cobalt header field; risk red and amber as working colours
+   TYPE Inter Tight 700 for titles and readouts + Inter for text
+   LAYOUT laptop: cobalt band (search + specialty tabs), index column left, tool right (inputs | readout); phone: list home, tool = title, readout, inputs, sticky mini readout */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f14);--ink:light-dark(#111418,#e8ecf1);--mut:light-dark(#5a6370,#9aa5b2);--line:light-dark(#e1e4e9,#262d37);--sf:light-dark(#f3f4f7,#141920);--co:light-dark(#1238d6,#18339f);--coi:light-dark(#1238d6,#9bb0ff);--tint:light-dark(#e9eefe,#18213f);--hi:light-dark(#c81d2b,#b01f2b);--mid:light-dark(#f2a50e,#dc950b);--ok:light-dark(#1238d6,#1e3fc4);--hit:light-dark(#b0121f,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--coi)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coi);outline-offset:2px}
+.top{background:var(--co);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,3vw,env(safe-area-inset-right,0px)) 0 max(16px,3vw,env(safe-area-inset-left,0px))}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font:700 26px/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;color:#fff;text-decoration:none;white-space:nowrap}
+.srch{flex:1 1 280px;max-width:560px;position:relative}
+.srch input{width:100%;height:46px;border:0;border-radius:12px;padding:0 14px 0 42px;font-size:16px;background:#fff;color:#111418}
+.srch svg{position:absolute;left:13px;top:13px;width:20px;height:20px;stroke:#5a6370}
+.cnt{font-size:14px;opacity:.85;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer;font-size:14px;font-weight:500}
+.chip:hover{background:rgba(255,255,255,.12)}
+.chip.on{background:#fff;color:#0d2a9e;border-color:#fff}
+.wrap{display:block}
+aside{background:var(--sf)}
+.grp{font:600 13px/1.3 Inter,sans-serif;color:var(--mut);padding:18px 16px 6px}
+.it{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 16px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.it:hover{background:var(--tint)}
+.it.on{background:var(--tint);font-weight:600}
+.it .tt{flex:1}
+.it .ty{font-size:13px;color:var(--mut);white-space:nowrap}
+.it .ty.p{color:var(--hit)}
+.it .st{color:var(--mid);font-size:14px}
+.empty{padding:24px 16px;color:var(--mut)}
+.note{padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mut)}
+.off{display:block;margin-top:8px;color:var(--coi);font-weight:600}
+main{padding:22px max(16px,3vw,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,3vw,env(safe-area-inset-left,0px))}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;margin:-8px 0 4px}
+.hd{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.meta{color:var(--mut);font-size:14px}
+.fav{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;white-space:nowrap}
+.fav.on{background:var(--tint);border-color:var(--coi);color:var(--coi);font-weight:600}
+.calc{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.out{display:grid;gap:16px;align-content:start;order:-1}
+.res{border-radius:16px;padding:20px 22px;transition:background .25s}
+.res.ok{background:var(--ok);color:#fff}
+.res.hi{background:var(--hi);color:#fff}
+.res.mid{background:var(--mid);color:#1a1200}
+.res.none{background:var(--sf);color:var(--ink)}
+.rv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font:700 clamp(48px,8vw,88px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.un{font-size:18px;font-weight:600;opacity:.9}
+.rh{font:700 21px/1.25 "Inter Tight",Inter,sans-serif;margin-top:8px;text-wrap:balance}
+.meter{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 24%,transparent);position:relative;margin:18px 0 6px}
+.meter i{position:absolute;top:-6px;width:5px;height:20px;border-radius:3px;background:currentColor;transform:translateX(-50%);transition:left .3s}
+.rows{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.rows th,.rows td{padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);vertical-align:top}
+.rows th{text-align:left;font-weight:500;padding-right:12px}
+.rows td{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cp{margin-top:14px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 45%,transparent);background:transparent;cursor:pointer;font-weight:600}
+.det{font-size:16px}
+.det p{margin:0 0 10px}
+.det b{font-weight:600}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 12px}
+.tb th,.tb td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb th{font-weight:600;background:var(--sf)}
+.tb td.n,.tb th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tb tr.on td{background:var(--tint);font-weight:600}
+.scroll{overflow-x:auto}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-content:start}
+.f{display:grid;gap:4px;align-content:start}
+.f>span{font-size:14px;color:var(--mut);font-weight:500}
+.f.s{grid-column:1/-1}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.in:focus-within{outline:3px solid var(--coi);outline-offset:1px}
+.in input{flex:1;width:100%;height:44px;border:0;background:transparent;padding:0 12px;font-size:16px;font-variant-numeric:tabular-nums}
+.in input:focus{outline:none}
+.in em{font-style:normal;color:var(--mut);font-size:14px;padding-right:12px;white-space:nowrap}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px}
+.ck{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.ck:has(input:checked){background:var(--tint);border-color:var(--coi)}
+.ck input{width:20px;height:20px;flex:none;accent-color:var(--co)}
+.ck b{margin-left:auto;font-weight:600;color:var(--coi);white-space:nowrap}
+.fa{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.fa button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--sf);cursor:pointer;font-size:14px}
+.ref{font-size:13px;color:var(--mut);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.mini{display:none}
+.route{margin-top:6px}
+.stp{display:grid;grid-template-columns:minmax(84px,128px) minmax(0,1fr);gap:18px}
+.pt{font:700 17px/1.25 "Inter Tight",Inter,sans-serif;color:var(--coi);text-align:right;padding-top:1px;font-variant-numeric:tabular-nums}
+.pc{border-left:2px solid var(--line);padding:0 0 22px 22px;position:relative}
+.pc::before{content:"";position:absolute;left:-8px;top:5px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--coi)}
+.stp:last-child .pc{border-left-color:transparent}
+.pc h3{margin:0 0 6px;font:700 19px/1.25 "Inter Tight",Inter,sans-serif}
+.pc ul{margin:0;padding-left:18px}
+.pc li{margin:5px 0;max-width:75ch}
+.pc li.w{color:var(--hit);font-weight:500}
+.lead{font-size:17px;max-width:75ch;margin:0 0 18px;padding:14px 16px;background:var(--sf);border-radius:12px}
+.home{max-width:720px}
+.home h2{font:700 24px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+.qg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin:12px 0 24px}
+.qg a{display:block;padding:14px;border-radius:12px;background:var(--sf);text-decoration:none;color:var(--ink);font-weight:600}
+@media(min-width:900px){
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr)}
+aside{overflow-y:auto;border-right:1px solid var(--line)}
+main{overflow-y:auto}
+.back{display:none}
+.grp{position:sticky;top:0;background:var(--sf);z-index:1}
+}
+@media(min-width:1180px){
+.calc{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.calc .fields{order:1}
+.calc .out{order:2;position:sticky;top:0}
+}
+@media(max-width:899px){
+body.open aside{display:none}
+body:not(.open) main{display:none}
+.stp{grid-template-columns:minmax(0,1fr);gap:4px}
+.pt{text-align:left}
+.pc{border-left:0;padding-left:0}
+.pc::before{display:none}
+body.open .mini.on{display:flex;position:sticky;bottom:0;z-index:5;align-items:baseline;gap:10px;margin:18px calc(-1*max(16px,3vw)) -40px;padding:12px max(16px,3vw) calc(12px + env(safe-area-inset-bottom,0px));font-weight:600}
+.mini b{font:700 26px/1 "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.mini span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini.ok{background:var(--ok);color:#fff}.mini.hi{background:var(--hi);color:#fff}.mini.mid{background:var(--mid);color:#1a1200}.mini.none{background:var(--sf)}
+}
+@media(max-width:600px){.hd{flex-direction:column;gap:8px}.res{padding:18px}.tb{font-size:13px}.tb th,.tb td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.meter i,.res{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#">Dahiliye Cebi</a>
+    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg><input id="q" type="search" placeholder="Ara: hiponatremi, MELD, sepsis, noradrenalin…" aria-label="Araç ara" autocomplete="off"></label>
+    <span class="cnt" id="cnt"></span>
+  </div>
+  <nav class="chips" id="chips" aria-label="Yandallar"></nav>
+</header>
+<div class="wrap">
+  <aside id="list" aria-label="Araç listesi"></aside>
+  <main id="panel"></main>
+</div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const x=localStorage.getItem(k);return x?JSON.parse(x):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=(x,d=1,fix)=>Number.isFinite(x)?x.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:fix?d:0}):'—';
+const N=(...a)=>a.every(x=>typeof x==='number'&&Number.isFinite(x));
+const cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+const ln=Math.log;
+const P=a=>a.map(x=>'<p>'+x+'</p>').join('');
+const NEED={v:'—',h:'Değerleri girin',lv:'none',d:'<p>Hesaplama için gerekli alanları doldurun.</p>'};
+const fold=s=>String(s).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320));
+const n=(id,l,u,d,st)=>({t:'n',id,l,u,d,st});
+const s=(id,l,o,d=0,x)=>({t:'s',id,l,o,d,x});
+const b=(id,l,p=1,on=false,x)=>({t:'b',id,l,p,d:on,x});
+const SEX=[['Erkek',0],['Kadın',1]];
+const tbl=(h,r,hl)=>`<div class="scroll"><table class="tb"><thead><tr>${h.map((x,i)=>`<th${i?' class="n"':''}>${x}</th>`).join('')}</tr></thead><tbody>${r.map((row,j)=>`<tr${hl===j?' class="on"':''}>${row.map((x,i)=>`<td${i?' class="n"':''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+const CATS=[['acil','Acil & YB'],['kardiyo','Kardiyoloji'],['nefro','Nefroloji'],['gastro','Gastro-Hepatoloji'],['endo','Endokrinoloji'],['hem','Hematoloji'],['onko','Onkoloji'],['gogus','Göğüs'],['enf','Enfeksiyon'],['romato','Romatoloji'],['noro','Nöroloji & Toksikoloji'],['genel','Genel hesaplar']];
+const CN=Object.fromEntries(CATS);
+
+/* ---------- infusion presets: name, amount, base unit, volume mL, dose unit, dose, lo, hi, note ---------- */
+const DR=[
+['Noradrenalin',8,'mg',100,'mcg/kg/dk',0.1,0.05,1,'Sepsiste ilk seçenek; periferik geniş damardan başlanabilir. ≥0,25 mcg/kg/dk → vazopressin ekle.'],
+['Adrenalin',4,'mg',100,'mcg/kg/dk',0.05,0.01,0.5,'Refrakter anafilakside 0,05–0,1 mcg/kg/dk.'],
+['Dopamin',400,'mg',250,'mcg/kg/dk',5,2,20,'Septik şokta noradrenaline alternatif değil (aritmi).'],
+['Dobutamin',500,'mg',250,'mcg/kg/dk',5,2.5,20,'Kardiyak disfonksiyon + hipoperfüzyon.'],
+['Vazopressin',20,'Ü',100,'Ü/dk',0.03,0.01,0.04,'Septik şokta sabit 0,03 Ü/dk.'],
+['Nitrogliserin',50,'mg',250,'mcg/dk',10,5,200,'3–5 dakikada bir 5–10 mcg/dk artır.'],
+['Nitroprussid',50,'mg',250,'mcg/kg/dk',0.3,0.3,3,'Işıktan koru; uzun süreli/yüksek dozda siyanür toksisitesi.'],
+['Labetalol',200,'mg',200,'mg/dk',1,0.5,2,'Bolus 20 mg IV, 10 dk ara 40–80 mg (toplam ≤300 mg).'],
+['Nikardipin',25,'mg',250,'mg/sa',5,2.5,15,'5–15 dakikada bir 2,5 mg/sa artır.'],
+['Esmolol',2500,'mg',250,'mcg/kg/dk',50,50,300,'Yükleme 0,5–1 mg/kg 1 dk.'],
+['Amiodaron',900,'mg',500,'mg/dk',1,0.5,1,'%5 dekstrozda; 1 mg/dk × 6 sa → 0,5 mg/dk × 18 sa.'],
+['Diltiazem',125,'mg',125,'mg/sa',10,5,15,'Bolus 0,25 mg/kg 2 dk; EF ≤%40 ise kaçın.'],
+['İnsülin (regüler)',50,'Ü',50,'Ü/kg/sa',0.1,0.05,0.1,'DKA: glukoz <250 mg/dL → 0,05 Ü/kg/sa + dekstroz.'],
+['Heparin (UFH)',25000,'Ü',500,'Ü/kg/sa',18,12,18,'VTE: 80 Ü/kg bolus + 18 Ü/kg/sa; AKS: 60 Ü/kg + 12 Ü/kg/sa (max 1000 Ü/sa). aPTT/anti-Xa ile titre.'],
+['Furosemid',250,'mg',50,'mg/sa',10,5,40,'Bolus sonrası infüzyon; ototoksisite için yüksek hızlardan kaçın.'],
+['Midazolam',50,'mg',50,'mg/kg/sa',0.05,0.02,0.1,'Birikim (böbrek/karaciğer yetmezliği).'],
+['Propofol %1',500,'mg',50,'mg/kg/sa',1,0.3,3,'>4 mg/kg/sa ve uzun süreli kullanımda PRIS; trigliserid izle.'],
+['Fentanil',0.5,'mg',50,'mcg/sa',50,25,200,''],
+['Deksmedetomidin',0.2,'mg',50,'mcg/kg/sa',0.5,0.2,1.4,'Bolus önerilmez; bradikardi ve hipotansiyon.'],
+['Terlipressin (sürekli)',2,'mg',50,'mg/gün',2,2,12,'HRS-AKI: 2 mg/gün başla; yanıtsızsa 12 mg/gün’e kadar.'],
+['Somatostatin',3,'mg',50,'mcg/sa',250,250,500,'Bolus 250 mcg; 2–5 gün.'],
+['Oktreotid',0.5,'mg',50,'mcg/sa',50,25,50,'Bolus 50 mcg; 2–5 gün.'],
+['Pantoprazol',80,'mg',50,'mg/sa',8,8,8,'80 mg bolus sonrası; ESGE ≥2×/gün yüksek doz bolusu eşdeğer kabul eder.']];
+const UF={'mcg/kg/dk':(d,w)=>d*w*60/1000,'mcg/dk':d=>d*60/1000,'mcg/kg/sa':(d,w)=>d*w/1000,'mcg/sa':d=>d/1000,'mg/dk':d=>d*60,'mg/sa':d=>d,'mg/kg/sa':(d,w)=>d*w,'mg/gün':d=>d/24,'Ü/dk':d=>d*60,'Ü/sa':d=>d,'Ü/kg/sa':(d,w)=>d*w};
+
+/* ---------- calculators ---------- */
+const CALC=[
+{id:'kan-gazi',t:'Kan gazı analizi',c:'acil',tags:'abg asit baz anyon açığı winter delta oranı kompanzasyon',ref:'Berend K, et al. NEJM 2014;371:1434 · Kraut JA, Madias NE. Nat Rev Nephrol 2010 · Seifter JL. NEJM 2014',
+F:[n('ph','pH','',7.23,.01),n('pco2','pCO₂','mmHg',22),n('hco3','HCO₃⁻','mmol/L',9),n('na','Na⁺','mmol/L',138),n('cl','Cl⁻','mmol/L',104),n('alb','Albümin','g/dL',3.2,.1)],
+f(v){const{ph,pco2,hco3,na,cl:c,alb}=v;if(!N(ph,pco2,hco3))return NEED;
+let h,no=[];const ac=ph<7.35,al=ph>7.45;
+const hh=6.1+Math.log10(hco3/(.03*pco2));
+if(ac&&hco3<22){h='Metabolik asidoz';const e=1.5*hco3+8;no.push(`Beklenen pCO₂ (Winter): <b>${fmt(e)} ± 2 mmHg</b> → `+(pco2>e+2?'<b>eşlik eden respiratuvar asidoz</b>':pco2<e-2?'<b>eşlik eden respiratuvar alkaloz</b>':'solunumsal kompanzasyon uygun.'))}
+else if(ac&&pco2>45){h='Respiratuvar asidoz';const a=24+.1*(pco2-40),k=24+.35*(pco2-40);no.push(`Beklenen HCO₃⁻: akut ${fmt(a)}, kronik ${fmt(k)} mmol/L → `+(hco3<a-2?'<b>eşlik eden metabolik asidoz</b>':hco3>k+2?'<b>eşlik eden metabolik alkaloz</b>':hco3<=a+2?'akut süreç.':'kronik veya akut-üzerine-kronik süreç.'))}
+else if(al&&hco3>26){h='Metabolik alkaloz';const e=.7*hco3+21;no.push(`Beklenen pCO₂: <b>${fmt(e)} ± 2 mmHg</b> → `+(pco2>e+2?'<b>eşlik eden respiratuvar asidoz</b>':pco2<e-2?'<b>eşlik eden respiratuvar alkaloz</b>':'kompanzasyon uygun.'));no.push('İdrar Cl⁻ <25 mmol/L → klor yanıtlı (kusma, NG drenaj, diüretik sonrası); >40 mmol/L → mineralokortikoid fazlalığı, aktif diüretik, Bartter/Gitelman, ağır hipokalemi.')}
+else if(al&&pco2<35){h='Respiratuvar alkaloz';const a=24-.2*(40-pco2),k=24-.4*(40-pco2);no.push(`Beklenen HCO₃⁻: akut ${fmt(a)}, kronik ${fmt(k)} mmol/L → `+(hco3<k-2?'<b>eşlik eden metabolik asidoz</b>':hco3>a+2?'<b>eşlik eden metabolik alkaloz</b>':hco3>=a-2?'akut süreç.':'kronik süreç.'))}
+else if(!ac&&!al&&hco3<22&&pco2<35)h='Mikst: metabolik asidoz + respiratuvar alkaloz';
+else if(!ac&&!al&&hco3>26&&pco2>45)h='Mikst: respiratuvar asidoz + metabolik alkaloz';
+else if(!ac&&!al)h='Asit–baz dengesi normal sınırlarda';
+else h='Değerler birbiriyle uyumsuz';
+if(Math.abs(hh-ph)>.05)no.unshift(`<b>Uyarı:</b> Henderson–Hasselbalch ile beklenen pH ${fmt(hh,2,1)} — ölçülen değerler iç tutarsız; numuneyi/girişi kontrol edin.`);
+const rows=[['H–H ile beklenen pH',fmt(hh,2,1)]];
+if(N(na,c)){const ag=na-c-hco3,ca=N(alb)?ag+2.5*(4-alb):ag;rows.push(['Anyon açığı',fmt(ag)+' mmol/L'],['Albüminle düzeltilmiş AA',fmt(ca)+' mmol/L']);
+ if(ca>12){no.push('<b>Yüksek anyon açıklı asidoz</b> — GOLDMARK: glikoller, 5-oksoprolin (kronik parasetamol), L-laktat, D-laktat, metanol, aspirin, renal yetmezlik, ketoasidoz. <a href="#osm">Ozmolar açık</a> hesaplayın.');
+  if(hco3<24){const dd=(ca-12)/(24-hco3);rows.push(['Delta oranı',fmt(dd,2)]);no.push('Delta oranı '+fmt(dd,2)+': '+(dd<.4?'<b>hiperkloremik (normal AA) asidoz</b> baskın.':dd<.8?'<b>yüksek AA + normal AA asidoz</b> birlikte.':dd<=2?'saf yüksek anyon açıklı asidoz.':'<b>yüksek AA asidoz + metabolik alkaloz</b> (veya kronik respiratuvar asidoza bağlı yüksek bazal HCO₃⁻).'))}}
+ else if(hco3<22)no.push('<b>Normal anyon açıklı (hiperkloremik) asidoz</b> — diyare, RTA, büyük hacimli %0,9 NaCl, üreteroenterik diversiyon. <a href="#uag">İdrar anyon açığı</a> ile ayırın.')}
+return{v:fmt(ph,2,1),u:'pH',h,lv:ph<7.2||ph>7.55?'hi':ac||al?'mid':'ok',p:cl((ph-6.8)/1,0,1),rows,d:P(no)}}},
+
+{id:'egfr',t:'eGFR ve kreatinin klirensi',c:'nefro',tags:'ckd-epi 2021 cockcroft gault kbh evre böbrek doz',ref:'Inker LA, et al. NEJM 2021 (CKD-EPI 2021, ırk katsayısız) · KDIGO 2024 KBH kılavuzu · Cockcroft DW, Gault MH. Nephron 1976',
+F:[n('age','Yaş','yıl',64),s('sex','Cinsiyet',SEX),n('cr','Serum kreatinin','mg/dL',1.4,.01),n('wt','Ağırlık (CG için)','kg',72)],
+f({age,sex,cr,wt}){if(!N(age,cr)||cr<=0)return NEED;const k=sex?.7:.9,a=sex?-.241:-.302;
+const e=142*Math.min(cr/k,1)**a*Math.max(cr/k,1)**-1.2*.9938**age*(sex?1.012:1);
+const st=e>=90?'G1':e>=60?'G2':e>=45?'G3a':e>=30?'G3b':e>=15?'G4':'G5';
+const cg=N(wt)?(140-age)*wt/(72*cr)*(sex?.85:1):NaN;
+return{v:fmt(e,0),u:'mL/dk/1,73 m²',h:'KDIGO GFR kategorisi '+st,lv:e<30?'hi':e<60?'mid':'ok',p:cl(e/120,0,1),rows:[['CKD-EPI 2021',fmt(e,0)+' mL/dk/1,73 m²'],['Cockcroft–Gault',fmt(cg,0)+' mL/dk']],
+d:tbl(['GFR kategorisi','mL/dk/1,73 m²'],[['G1 normal/yüksek','≥90'],['G2 hafif azalmış','60–89'],['G3a hafif–orta','45–59'],['G3b orta–ağır','30–44'],['G4 ağır','15–29'],['G5 böbrek yetmezliği','<15']],['G1','G2','G3a','G3b','G4','G5'].indexOf(st))+P(['KBH tanısı için ≥3 ay süre ve albüminüri (A1 <30, A2 30–300, A3 >300 mg/g) gerekir.','Çoğu ilaç prospektüsü <b>Cockcroft–Gault</b> (mL/dk) kullanır; obezde düzeltilmiş vücut ağırlığı tercih edin. <b>AKI’de</b> kreatinin kararlı olmadığından eGFR geçersizdir.'])}}},
+
+{id:'sodyum',t:'Sodyum düzeltme planı',c:'nefro',tags:'hiponatremi hipernatremi adrogue madias %3 nacl serbest su açığı ozmotik demiyelinizasyon',ref:'Spasovski G, et al. ESE/ESICM/ERA hiponatremi kılavuzu, Eur J Endocrinol 2014 · Verbalis JG, et al. Am J Med 2013 · Adrogué HJ, Madias NE. NEJM 2000',
+F:[n('na','Serum Na⁺','mmol/L',118),n('glu','Glukoz','mg/dL',110),n('wt','Ağırlık','kg',60),s('pop','Hasta grubu (TBW katsayısı)',[['Erkek <65 yaş (0,6)',.6],['Kadın <65 yaş (0,5)',.5],['Erkek ≥65 yaş (0,5)',.5],['Kadın ≥65 yaş (0,45)',.45]],1),s('inf','İnfüzyon sıvısı',[['%3 NaCl (Na 513)',513],['%0,9 NaCl (Na 154)',154],['Ringer laktat (Na 130)',130],['%0,45 NaCl (Na 77)',77],['%5 dekstroz (Na 0)',0]]),n('k','Sıvıya eklenen K⁺','mmol/L',0)],
+f({na,glu,wt,pop,inf,k}){if(!N(na,wt))return NEED;const tbw=wt*pop,dl=(inf+(k||0)-na)/(tbw+1),cn=N(glu)&&glu>100?na+.024*(glu-100):na;
+const rows=[['Total vücut suyu',fmt(tbw)+' L'],['Glukoza göre düzeltilmiş Na⁺',fmt(cn)+' mmol/L'],['1 L sıvının etkisi',(dl>0?'+':'')+fmt(dl)+' mmol/L']];let h,no=[];
+if(na<135){const vol=dl>0?8/dl:NaN;h=dl>0?`+8 mmol/L (24 sa) için ≈ ${fmt(vol*1000,0)} mL`:'Bu sıvı Na⁺ düzeyini yükseltmez';rows.push(['+6 mmol/L için hacim',dl>0?fmt(6/dl*1000,0)+' mL':'—']);
+ no.push('<b>Ağır semptom</b> (kusma, nöbet, GKS ≤8, kardiyorespiratuvar distres): %3 NaCl <b>150 mL 20 dk’da</b>, 20 dk sonra Na⁺; Na⁺ 5 mmol/L artana dek 2 kez tekrarla.','<b>Sınır:</b> ilk 24 saatte ≤10 mmol/L, sonraki her 24 saatte ≤8. ODS riski yüksekse (Na⁺ ≤105, hipokalemi, alkolizm, malnütrisyon, ileri karaciğer hastalığı) ≤8 mmol/L.','Hesap süregiden kayıpları ve aquaresisi içermez: Na⁺’u 2–4 saatte bir, idrar miktarını saatlik izleyin. <b>Aşırı düzelmede:</b> %5 dekstroz 10 mL/kg 1 saatte + desmopressin 2 mcg IV.')}
+else if(na>145){const fw=tbw*(na/140-1),vol=dl<0?-10/dl:NaN;h=`Serbest su açığı ≈ ${fmt(fw,1)} L`;rows.push(['−10 mmol/L için hacim',dl<0?fmt(vol*1000,0)+' mL':'—']);
+ no.push('Kronik (>48 sa) hipernatremide düşüş ≤10 mmol/L/24 sa; akut (<48 sa) hipernatremide daha hızlı düzeltme güvenlidir.','Süregiden kayıpları (idrar, GİS, insensibl ~800–1000 mL/gün) ekleyin; Na⁺’u 4–6 saatte bir izleyin. Diabetes insipidus için idrar ozmolalitesi ve desmopressin yanıtı.')}
+else{h='Na⁺ normal aralıkta';}
+return{v:(dl>0?'+':'')+fmt(dl),u:'mmol/L / 1 L',h,lv:na<120||na>160?'hi':na<135||na>145?'mid':'ok',p:cl((na-100)/80,0,1),rows,d:P(no)+'<p><a href="#p-hipona">Hiponatremi protokolü</a></p>'}}},
+
+{id:'ca-duz',t:'Düzeltilmiş kalsiyum',c:'endo',tags:'albümin kalsiyum hiperkalsemi hipokalsemi',ref:'Payne RB, et al. BMJ 1973 · Endocrine Society; ESE hipoparatiroidi kılavuzu 2015',
+F:[n('ca','Total kalsiyum','mg/dL',11.6,.1),n('alb','Albümin','g/dL',2.4,.1)],
+f({ca,alb}){if(!N(ca,alb))return NEED;const c=ca+.8*(4-alb);
+return{v:fmt(c,1,1),u:'mg/dL',h:c>14?'Ağır hiperkalsemi':c>12?'Orta hiperkalsemi':c>10.5?'Hafif hiperkalsemi':c<7.5?'Ağır hipokalsemi':c<8.5?'Hipokalsemi':'Normal',lv:c>12||c<7.5?'hi':c>10.5||c<8.5?'mid':'ok',p:cl((c-6)/10,0,1),rows:[['Ölçülen Ca',fmt(ca,1)+' mg/dL'],['mmol/L karşılığı',fmt(c/4,2)+' mmol/L']],
+d:P(['Formül: Ca + 0,8 × (4 − albümin). Kritik hastada, KBH’de ve asit–baz bozukluğunda güvenilirliği düşüktür → <b>iyonize Ca</b> ölçün (normal 1,12–1,32 mmol/L).','<a href="#p-hiperca">Hiperkalsemi protokolü</a>'])}}},
+
+{id:'osm',t:'Serum ozmolalitesi ve ozmolar açık',c:'nefro',tags:'ozmolar gap toksik alkol metanol etilen glikol efektif ozmolalite hhs',ref:'Kraut JA, Kurtz I. Clin J Am Soc Nephrol 2008 · ADA 2024 hiperglisemik kriz uzlaşı raporu',
+F:[n('na','Na⁺','mmol/L',140),n('glu','Glukoz','mg/dL',95),s('uu','Üre ölçüm birimi',[['Üre (mg/dL)',1],['BUN (mg/dL)',2]]),n('ur','Üre / BUN','mg/dL',40),n('etoh','Etanol (varsa)','mg/dL',0),n('mo','Ölçülen ozmolalite','mOsm/kg',318)],
+f({na,glu,uu,ur,etoh,mo}){if(!N(na,glu,ur))return NEED;const bun=uu==1?ur/2.14:ur,calc=2*na+glu/18+bun/2.8+(etoh||0)/3.7,eff=2*na+glu/18,gap=N(mo)&&mo>0?mo-calc:NaN;
+const rows=[['Hesaplanan ozmolalite',fmt(calc,0)+' mOsm/kg'],['Efektif (tonisite)',fmt(eff,0)+' mOsm/kg'],['Ozmolar açık',fmt(gap,0)+' mOsm/kg']];
+return{v:N(gap)?fmt(gap,0):fmt(calc,0),u:N(gap)?'ozmolar açık':'mOsm/kg',h:N(gap)?(gap>10?'Ozmolar açık artmış':'Ozmolar açık normal (≤10)'):'Hesaplanan ozmolalite',lv:N(gap)&&gap>20?'hi':N(gap)&&gap>10?'mid':'ok',p:N(gap)?cl(gap/40,0,1):cl((calc-250)/100,0,1),rows,
+d:P(['Ozmolar açık >10: <b>metanol, etilen glikol</b>, izopropanol, dietilen/propilen glikol, mannitol; ayrıca ketoasidoz ve laktik asidozda hafif artış. Yüksek anyon açığı + yüksek ozmolar açık → toksik alkol şüphesinde fomepizol/etanol ve hemodiyaliz değerlendirin.','Efektif ozmolalite >300 mOsm/kg (HHS kriteri, ADA 2024). Üre hücre zarını geçtiği için tonisiteye katılmaz.'])}}},
+
+{id:'fena',t:'FENa ve FEÜre',c:'nefro',tags:'fraksiyonel sodyum atılımı üre prerenal atn akut böbrek hasarı',ref:'Espinel CH. JAMA 1976 · Carvounis CP, et al. Kidney Int 2002 · KDIGO AKI 2012',
+F:[n('una','İdrar Na⁺','mmol/L',12),n('pna','Serum Na⁺','mmol/L',136),n('ucr','İdrar kreatinin','mg/dL',120),n('pcr','Serum kreatinin','mg/dL',2.1,.01),n('uur','İdrar üre (ops.)','mg/dL',900),n('pur','Serum üre (ops.)','mg/dL',110)],
+f({una,pna,ucr,pcr,uur,pur}){if(!N(una,pna,ucr,pcr)||!pna||!ucr)return NEED;const fe=una*pcr/(pna*ucr)*100,fu=N(uur,pur)&&uur>0&&pur>0?uur*pcr/(pur*ucr)*100:NaN;
+return{v:fmt(fe,2),u:'% FENa',h:fe<1?'Prerenal fizyoloji ile uyumlu':fe>2?'İntrinsik (ATN) ile uyumlu':'Ara bölge (%1–2)',lv:fe>2?'hi':fe<1?'ok':'mid',p:cl(fe/4,0,1),rows:[['FENa',fmt(fe,2)+' %'],['FEÜre',N(fu)?fmt(fu,1)+' %':'—']],
+d:P(['FENa <%1: prerenal; ancak kontrast nefropatisi, erken obstrüksiyon, HRS, rabdomiyoliz ve akut GN’de de düşük olabilir. >%2: ATN.','<b>Diüretik alan hastada FEÜre</b> daha güvenilir: <%35 prerenal, >%50 ATN.'+(N(fu)?' Bu hastada FEÜre '+fmt(fu,1)+'% → '+(fu<35?'prerenal.':fu>50?'ATN.':'belirsiz.'):''),'<a href="#aki">AKI evreleme</a>'])}}},
+
+{id:'uag',t:'İdrar anyon açığı',c:'nefro',tags:'rta renal tübüler asidoz diyare normal anyon açıklı asidoz amonyum',ref:'Batlle DC, et al. NEJM 1988 · Kraut JA, Madias NE. Nat Rev Nephrol 2010',
+F:[n('na','İdrar Na⁺','mmol/L',40),n('k','İdrar K⁺','mmol/L',25),n('cl','İdrar Cl⁻','mmol/L',85)],
+f({na,k,cl:c}){if(!N(na,k,c))return NEED;const g=na+k-c;
+return{v:(g>0?'+':'')+fmt(g,0),u:'mmol/L',h:g<0?'Negatif: NH₄⁺ atılımı korunmuş (GİS HCO₃⁻ kaybı)':'Pozitif: NH₄⁺ atılımı bozuk (distal RTA, hipoaldosteronizm)',lv:g<0?'ok':'mid',p:cl((g+60)/120,0,1),
+d:P(['Yalnız <b>normal anyon açıklı asidozda</b> anlamlıdır. Ketonüri, D-laktat, hippürat (toluen) gibi ölçülmeyen anyonlar veya idrar Na⁺ <20 mmol/L (volüm kaybı) varsa yanıltıcıdır — bu durumda idrar ozmolar açığına bakın.','Tip 1 (distal) RTA: idrar pH >5,5, hipokalemi; tip 4: hiperkalemi, idrar pH <5,5; tip 2 (proksimal): Fanconi bulguları.'])}}},
+
+{id:'aki',t:'AKI evreleme (KDIGO)',c:'nefro',tags:'akut böbrek hasarı evre kreatinin idrar çıkışı diyaliz endikasyonu',ref:'KDIGO Clinical Practice Guideline for AKI 2012 · STARRT-AKI, NEJM 2020',
+F:[n('b0','Bazal kreatinin','mg/dL',.9,.01),n('c1','Güncel kreatinin','mg/dL',2,.01),s('uo','İdrar çıkışı',[['Normal',0],['<0,5 mL/kg/sa, 6–12 saat',1],['<0,5 mL/kg/sa, ≥12 saat',2],['<0,3 mL/kg/sa ≥24 saat veya anüri ≥12 saat',3]]),b('rrt','Böbrek replasman tedavisi başlandı',1)],
+f({b0,c1,uo,rrt}){if(!N(b0,c1)||b0<=0)return NEED;const r=c1/b0;const sc=rrt||r>=3||(c1>=4&&c1-b0>=.3)?3:r>=2?2:r>=1.5||c1-b0>=.3?1:0;const stg=Math.max(sc,uo);
+return{v:stg?String(stg):'0',u:'evre',h:stg?`KDIGO AKI evre ${stg}`:'AKI kriteri yok',lv:stg>=3?'hi':stg?'mid':'ok',p:stg/3,rows:[['Kreatinin oranı',fmt(r,2)+' ×'],['Mutlak artış',fmt(c1-b0,2)+' mg/dL']],
+d:P(['Tanım: 48 saatte kreatinin ≥0,3 mg/dL artış, 7 günde ≥1,5× artış veya 6 saat idrar <0,5 mL/kg/sa.','<b>Paket:</b> nefrotoksikleri kes (NSAİİ, aminoglikozid, kontrast, ACEi/ARB geçici), volüm durumunu değerlendir, üriner US (obstrüksiyon), idrar sedimenti, <a href="#fena">FENa/FEÜre</a>, ilaç dozlarını ayarla, hiperglisemiden kaçın.','<b>Acil diyaliz:</b> dirençli hiperkalemi, ağır metabolik asidoz (pH <7,15), tedaviye dirençli volüm yüklenmesi/pulmoner ödem, üremik komplikasyon (perikardit, ensefalopati, kanama), diyalizle uzaklaştırılabilen toksin. Komplikasyon yoksa erken (hızlandırılmış) başlamanın yararı gösterilmemiştir (STARRT-AKI).'])}}},
+
+{id:'child-pugh',t:'Child-Pugh skoru',c:'gastro',tags:'siroz karaciğer prognoz child turcotte',ref:'Pugh RN, et al. Br J Surg 1973 · EASL dekompanse siroz kılavuzu 2018',
+F:[n('bil','Total bilirubin','mg/dL',2.6,.1),n('alb','Albümin','g/dL',2.9,.1),n('inr','INR','',1.8,.1),s('asc','Asit',[['Yok',1],['Hafif / diüretikle kontrol',2],['Orta–ağır / refrakter',3]],1),s('he','Hepatik ensefalopati',[['Yok',1],['Evre 1–2 veya tedaviyle kontrol altında',2],['Evre 3–4 veya refrakter',3]]),b('chol','Kolestatik hastalık (PBC/PSC) bilirubin eşikleri',1,false,1)],
+f({bil,alb,inr,asc,he,chol}){if(!N(bil,alb,inr))return NEED;const pb=chol?(bil<4?1:bil<=10?2:3):(bil<2?1:bil<=3?2:3),pa=alb>3.5?1:alb>=2.8?2:3,pi=inr<1.7?1:inr<=2.3?2:3,sc=pb+pa+pi+asc+he;const k=sc<=6?'A':sc<=9?'B':'C';
+return{v:String(sc),u:'puan',h:'Child-Pugh '+k+(k=='A'?' — kompanse':k=='B'?' — belirgin fonksiyonel bozulma':' — dekompanse'),lv:k=='C'?'hi':k=='B'?'mid':'ok',p:(sc-5)/10,rows:[['Bilirubin',pb],['Albümin',pa],['INR',pi],['Asit',asc],['Ensefalopati',he]],
+d:tbl(['Sınıf','Puan','1 yıl sağkalım','2 yıl sağkalım'],[['A','5–6','%100','%85'],['B','7–9','%80','%60'],['C','10–15','%45','%35']],'ABC'.indexOf(k))+P(['Child B 8–9 + aktif varis kanaması veya Child C 10–13 → <b>erken TIPS</b> adayı (Baveno VII). Transplant sevki için MELD kullanın.'])}}},
+
+{id:'meld',t:'MELD, MELD-Na ve MELD 3.0',c:'gastro',tags:'siroz transplantasyon mortalite meld na',ref:'Kim WR, et al. Gastroenterology 2021 (MELD 3.0) · Kim WR, et al. NEJM 2008 (MELD-Na) · Wiesner R, et al. Gastroenterology 2003',
+F:[n('bil','Bilirubin','mg/dL',2.6,.1),n('inr','INR','',1.8,.01),n('cr','Kreatinin','mg/dL',1.3,.01),n('na','Na⁺','mmol/L',131),n('alb','Albümin','g/dL',2.9,.1),s('sex','Cinsiyet',SEX),b('hd','Son 1 haftada ≥2 diyaliz veya 24 sa CVVHD',1)],
+f({bil,inr,cr,na,alb,sex,hd}){if(!N(bil,inr,cr,na))return NEED;const B=Math.max(bil,1),I=Math.max(inr,1),C=hd?4:cl(cr,1,4),S=cl(na,125,137);
+const m=Math.round(10*(.957*ln(C)+.378*ln(B)+1.12*ln(I)+.643));const mn=m>11?Math.round(m+1.32*(137-S)-.033*m*(137-S)):m;
+let m3=NaN;if(N(alb)){const C3=hd?3:cl(cr,1,3),A=cl(alb,1.5,3.5);m3=Math.round(1.33*sex+4.56*ln(B)+.82*(137-S)-.24*(137-S)*ln(B)+9.09*ln(I)+11.14*ln(C3)+1.85*(3.5-A)-1.83*(3.5-A)*ln(C3)+6)}
+const x=N(m3)?m3:mn,mo=x<10?'%1,9':x<20?'%6,0':x<30?'%19,6':x<40?'%52,6':'%71,3';
+return{v:String(x),u:N(m3)?'MELD 3.0':'MELD-Na',h:'Tahmini 90 günlük mortalite ≈ '+mo,lv:x>=20?'hi':x>=15?'mid':'ok',p:cl((x-6)/34,0,1),rows:[['MELD (klasik)',m],['MELD-Na',mn],['MELD 3.0',N(m3)?m3:'—']],
+d:tbl(['MELD','90 gün mortalite'],[['<10','%1,9'],['10–19','%6,0'],['20–29','%19,6'],['30–39','%52,6'],['≥40','%71,3']],x<10?0:x<20?1:x<30?2:x<40?3:4)+P(['MELD ≥15 → transplant merkezine sevk. Alkolik hepatitte MELD >20 ağır hastalık. Elektif cerrahi ve TIPS öncesi MELD >18 belirgin artmış mortalite.','Sınırlar: bilirubin, INR, kreatinin <1 → 1; kreatinin üst sınırı 4 (MELD 3.0’da 3); Na 125–137; albümin 1,5–3,5.'])}}},
+
+{id:'maddrey',t:'Alkolik hepatit: Maddrey ve Lille',c:'gastro',tags:'maddrey diskriminan fonksiyon lille prednizolon alkol hepatit',ref:'EASL alkol ilişkili karaciğer hastalığı kılavuzu 2018 · ACG ALD kılavuzu 2024 · Louvet A, et al. Hepatology 2007 (Lille)',
+F:[n('age','Yaş','yıl',48),n('pt','PT (hasta)','sn',21,.1),n('ptc','PT (kontrol)','sn',12,.1),n('bil','Bilirubin (0. gün)','mg/dL',14,.1),n('alb','Albümin (0. gün)','g/dL',2.6,.1),n('cr','Kreatinin','mg/dL',1.1,.01),n('bil7','Bilirubin (7. gün, Lille için)','mg/dL',0,.1)],
+f({age,pt,ptc,bil,alb,cr,bil7}){if(!N(pt,ptc,bil))return NEED;const df=4.6*(pt-ptc)+bil;const rows=[['Maddrey DF',fmt(df,1)]];let lil=NaN;
+if(N(bil7,age,alb,cr)&&bil7>0){const R=3.19-.101*age+.147*alb*10+.0165*(bil-bil7)*17.1-.206*(cr>1.3?1:0)-.0065*bil*17.1-.0096*pt;lil=Math.exp(-R)/(1+Math.exp(-R));rows.push(['Lille skoru',fmt(lil,2,1)])}
+const sev=df>=32;return{v:fmt(df,0),u:'DF',h:N(lil)?(lil>=.45?'Lille ≥0,45: steroide yanıtsız → kes':'Lille <0,45: steroid yanıtı var → 28 güne tamamla'):sev?'Ağır alkolik hepatit (DF ≥32)':'DF <32: ağır değil',lv:sev?'hi':'ok',p:cl(df/80,0,1),rows,
+d:P(['<b>DF ≥32 veya MELD >20:</b> kontrendikasyon (kontrol edilmemiş enfeksiyon, aktif GİS kanama, AKI, kontrolsüz DM) yoksa <b>prednizolon 40 mg/gün × 28 gün</b>. Başlamadan önce enfeksiyon taraması (kültürler, akciğer grafisi, parasentez).','7. gün <b>Lille ≥0,45</b> → yanıtsızlık; steroidi kes, erken transplantasyon değerlendirmesi. IV N-asetilsistein steroid ile birlikte eklenebilir; pentoksifilin önerilmez.','Tam abstinans, beslenme desteği (35–40 kcal/kg, 1,2–1,5 g/kg protein), tiamin.'])}}},
+
+{id:'fib4',t:'FIB-4 ve APRI',c:'gastro',tags:'fibrozis masld nafld karaciğer elastografi',ref:'EASL–EASD–EASO MASLD kılavuzu 2024 · AASLD pratik rehber 2023 · Sterling RK, et al. Hepatology 2006',
+F:[n('age','Yaş','yıl',56),n('ast','AST','U/L',48),n('alt','ALT','U/L',52),n('plt','Trombosit','×10³/µL',182),n('uln','AST üst sınır','U/L',40)],
+f({age,ast,alt,plt,uln}){if(!N(age,ast,alt,plt)||!plt||!alt)return NEED;const f4=age*ast/(plt*Math.sqrt(alt)),ap=N(uln)&&uln?(ast/uln)/plt*100:NaN,lo=age>=65?2:1.3;
+return{v:fmt(f4,2,1),u:'FIB-4',h:f4<lo?'İleri fibrozis riski düşük':f4>2.67?'İleri fibrozis riski yüksek':'Belirsiz bölge — ikinci basamak test',lv:f4>2.67?'hi':f4>=lo?'mid':'ok',p:cl(f4/4,0,1),rows:[['FIB-4',fmt(f4,2,1)],['APRI',fmt(ap,2,1)],['Düşük risk eşiği',fmt(lo,1)]],
+d:P(['FIB-4 <1,3 (≥65 yaşta <2,0): birinci basamakta izlem, 1–3 yılda tekrar. ≥1,3 → <b>VCTE (FibroScan)</b> veya ELF: LSM <8 kPa düşük, 8–12 belirsiz, ≥12 kPa yüksek risk → hepatoloji. FIB-4 >2,67 doğrudan sevk.','<35 yaşta geçerli değildir. APRI >1 sirozu, >0,7 belirgin fibrozisi düşündürür (kronik HCV’de valide).'])}}},
+
+{id:'gbs',t:'Glasgow-Blatchford skoru',c:'gastro',tags:'üst gis kanama gbs ayaktan taburcu endoskopi risk',ref:'Gralnek IM, et al. ESGE non-variseal ÜGİS kanama kılavuzu, Endoscopy 2021 · Blatchford O, et al. Lancet 2000',
+F:[s('uu','Üre ölçüm birimi',[['Üre (mg/dL)',1],['BUN (mg/dL)',2],['Üre (mmol/L)',3]]),n('ur','Üre / BUN','',82),s('sex','Cinsiyet',SEX),n('hb','Hemoglobin','g/dL',10.8,.1),n('sbp','Sistolik KB','mmHg',104),n('hr','Nabız','/dk',108),b('mel','Melena',1,true),b('syn','Senkop',2),b('hep','Karaciğer hastalığı',2),b('hf','Kalp yetmezliği',2)],
+f(v){const{uu,ur,sex,hb,sbp,hr}=v;if(!N(ur,hb,sbp,hr))return NEED;const mm=uu==1?ur*.1665:uu==2?ur*.357:ur;
+const pu=mm>=25?6:mm>=10?4:mm>=8?3:mm>=6.5?2:0,ph=sex?(hb<10?6:hb<12?1:0):(hb<10?6:hb<12?3:hb<13?1:0),ps=sbp<90?3:sbp<100?2:sbp<110?1:0,sc=pu+ph+ps+(hr>=100?1:0)+v.mel+v.syn+v.hep+v.hf;
+return{v:String(sc),u:'puan',h:sc<=1?'Çok düşük risk — ayaktan yönetim uygun':sc>=7?'Yüksek risk — müdahale gereksinimi olası':'Yatış ve ≤24 saat endoskopi',lv:sc<=1?'ok':sc>=7?'hi':'mid',p:cl(sc/23,0,1),rows:[['Üre (mmol/L karşılığı)',fmt(mm,1)],['Üre puanı',pu],['Hb puanı',ph],['SKB puanı',ps]],
+d:P(['ESGE 2021: <b>GBS ≤1</b> → erken endoskopi ve yatış gerekmeyebilir, ayaktan izlem.','Transfüzyon: Hb ≤7 g/dL → hedef 7–9; kardiyovasküler hastalıkta Hb ≤8 → hedef ≥10 g/dL.','<a href="#p-ugib">Non-variseal ÜGİS kanama</a> · <a href="#p-varis">Varis kanaması</a>'])}}},
+
+{id:'bisap',t:'BISAP (akut pankreatit)',c:'gastro',tags:'pankreatit şiddet mortalite bisap',ref:'Wu BU, et al. Gut 2008 · ACG akut pankreatit kılavuzu 2024',pts:1,
+F:[b('bun','BUN >25 mg/dL (üre >53 mg/dL)',1,true),b('ms','Bilinç bozukluğu (GKS <15)',1),b('sirs','SIRS (≥2 kriter)',1,true),b('age','Yaş >60',1),b('pe','Plevral efüzyon',1)],
+f(v,S){return{v:String(S),u:'/ 5',h:S>=3?'Yüksek risk (mortalite %5–20)':'Düşük risk (mortalite <%2)',lv:S>=3?'hi':S==2?'mid':'ok',p:S/5,d:P(['İlk 24 saatte hesaplanır. Ağırlık için Revize Atlanta (persistan >48 sa organ yetmezliği) esas alınır.','<a href="#p-pankreatit">Akut pankreatit protokolü</a>'])}}},
+
+{id:'saag',t:'Asit sıvısı analizi (SAAG, SBP)',c:'gastro',tags:'parasentez asit saag pmn sbp albümin gradyan protein',ref:'EASL dekompanse siroz kılavuzu, J Hepatol 2018 · AASLD asit rehberi 2021',
+F:[n('salb','Serum albümin','g/dL',2.9,.1),n('aalb','Asit albümin','g/dL',.9,.1),n('apr','Asit total protein','g/dL',1.1,.1),n('pmn','Asit PMN','/mm³',320)],
+f({salb,aalb,apr,pmn}){if(!N(salb,aalb))return NEED;const g=salb-aalb,ph=g>=1.1,sb=N(pmn)&&pmn>=250;let h=ph?(N(apr)&&apr>=2.5?'Portal HT + yüksek protein: kardiyak asit / Budd-Chiari':'Portal hipertansif asit (siroz)'):'Portal HT dışı: karsinomatoz, TB, pankreatik, nefrotik';
+const no=[];if(sb)no.push('<b>PMN ≥250/mm³ → SBP.</b> Kültür beklenmeden antibiyotik + albümin. <a href="#p-sbp">SBP protokolü</a>');
+if(ph&&N(apr)&&apr<1.5)no.push('Asit proteini <1,5 g/dL: SBP riski yüksek; kreatinin ≥1,2, BUN ≥25 veya Na ≤130 ya da Child ≥9 + bilirubin ≥3 ise primer profilaksi (norfloksasin/siprofloksasin) değerlendirin.');
+no.push('PMN = lökosit × nötrofil %. Hemorajik sıvıda her 250 eritrosit için 1 PMN çıkarın.');
+return{v:fmt(g,1,1),u:'g/dL SAAG',h:(sb?'SBP — ':'')+h,lv:sb?'hi':ph?'mid':'ok',p:cl(g/3,0,1),rows:[['SAAG',fmt(g,1,1)+' g/dL'],['Asit protein',N(apr)?fmt(apr,1)+' g/dL':'—'],['PMN',N(pmn)?fmt(pmn,0)+' /mm³':'—']],d:P(no)}}},
+
+{id:'light',t:'Plevral sıvı (Light kriterleri)',c:'gogus',tags:'torasentez eksüda transüda ldh protein parapnömonik ampiyem',ref:'Light RW, et al. Ann Intern Med 1972 · BTS plevral hastalık kılavuzu 2023',
+F:[n('sp','Serum total protein','g/dL',6.8,.1),n('pp','Plevral protein','g/dL',4.1,.1),n('sl','Serum LDH','U/L',220),n('pl','Plevral LDH','U/L',310),n('uln','Serum LDH üst sınır','U/L',250),n('ph','Plevral pH (ops.)','',7.18,.01)],
+f({sp,pp,sl,pl,uln,ph}){if(!N(sp,pp,sl,pl))return NEED;const r1=pp/sp,r2=pl/sl,c3=N(uln)&&pl>2/3*uln;const ex=r1>.5||r2>.6||c3;const no=[];
+if(N(ph)&&ph<7.2)no.push('<b>Plevral pH <7,2</b> (parapnömonik efüzyonda) → komplike efüzyon/ampiyem: göğüs tüpü ile drenaj.');
+no.push('Diüretik alan kalp yetmezliğinde yanlış eksüda olabilir: serum–plevral albümin gradyanı >1,2 g/dL veya protein gradyanı >3,1 g/dL → transüda.','Eksüdada: hücre sayımı, glukoz, kültür, sitoloji (malignite şüphesinde ≥2 örnek), ADA (TB).');
+return{v:ex?'Eksüda':'Transüda',u:'',h:`Protein oranı ${fmt(r1,2)} · LDH oranı ${fmt(r2,2)}`,lv:ex?'mid':'ok',rows:[['Protein oranı (>0,5)',fmt(r1,2,1)],['LDH oranı (>0,6)',fmt(r2,2,1)],['Plevral LDH > ⅔ ÜSN',c3?'Evet':'Hayır']],d:P(no)}}},
+
+{id:'cha2ds2va',t:'CHA₂DS₂-VA (AF inme riski)',c:'kardiyo',tags:'atriyal fibrilasyon antikoagülan doak cha2ds2 vasc inme',ref:'Van Gelder IC, et al. 2024 ESC AF kılavuzu, Eur Heart J 2024',pts:1,
+F:[b('chf','Konjestif kalp yetmezliği / LV disfonksiyonu',1,true),b('ht','Hipertansiyon',1,true),s('age','Yaş',[['<65',0],['65–74 (+1)',1],['≥75 (+2)',2]],1),b('dm','Diabetes mellitus',1),b('st','İnme / TİA / arteriyel tromboemboli',2),b('vas','Vasküler hastalık (MI, PAH, aort plağı)',1),b('fem','Kadın cinsiyet (yalnız klasik CHA₂DS₂-VASc)',1,false,1)],
+f(v,S){return{v:String(S),u:'puan',h:S>=2?'OAK önerilir (Sınıf I)':S==1?'OAK düşünülmeli (Sınıf IIa)':'Antikoagülan gerekmez',lv:S>=2?'hi':S==1?'mid':'ok',p:S/8,rows:[['CHA₂DS₂-VA',S],['Klasik CHA₂DS₂-VASc',S+v.fem]],
+d:P(['ESC 2024 cinsiyeti skordan çıkardı. VKA yerine <b>DOAK</b> tercih edilir (mekanik kapak ve orta–ağır mitral darlık hariç).','Kanama riski skoru OAK’yı esirgemek için değil, düzeltilebilir risk faktörlerini yönetmek için kullanılır: <a href="#hasbled">HAS-BLED</a>.'])}}},
+
+{id:'hasbled',t:'HAS-BLED (kanama riski)',c:'kardiyo',tags:'antikoagülan kanama riski af',ref:'Pisters R, et al. Chest 2010 · ESC AF kılavuzu 2024',pts:1,
+F:[b('h','Kontrolsüz hipertansiyon (SKB >160)',1),b('r','Böbrek fonksiyon bozukluğu (diyaliz, transplant, Cr >2,26 mg/dL)',1),b('l','Karaciğer fonksiyon bozukluğu (siroz veya bilirubin >2× + AST/ALT >3×)',1),b('s','İnme öyküsü',1),b('bl','Kanama öyküsü veya yatkınlık',1,true),b('i','Labil INR (TTR <%60)',1),b('e','Yaş >65',1,true),b('d','Antiplatelet / NSAİİ kullanımı',1),b('a','Alkol (≥8 birim/hafta)',1)],
+f(v,S){return{v:String(S),u:'/ 9',h:S>=3?'Yüksek kanama riski — düzeltilebilir faktörleri yönet':'Düşük–orta kanama riski',lv:S>=3?'hi':S==2?'mid':'ok',p:S/9,d:P(['Skor ≥3 olması OAK kontrendikasyonu değildir: KB kontrolü, NSAİİ/antiplatelet kesilmesi, alkol azaltımı, INR stabilitesi ve daha sık izlem.'])}}},
+
+{id:'wells-pe',t:'Wells skoru (pulmoner emboli)',c:'gogus',tags:'pe pulmoner emboli d-dimer bt anjiyo yaşa göre perc',ref:'Konstantinides SV, et al. 2019 ESC PE kılavuzu · Wells PS, et al. Thromb Haemost 2000 · Righini M, et al. JAMA 2014 (ADJUST-PE)',pts:1,
+F:[b('dvt','DVT klinik bulguları',3),b('alt','Alternatif tanı PE’den daha az olası',3,true),b('hr','Nabız >100/dk',1.5,true),b('imm','≥3 gün immobilizasyon / son 4 haftada cerrahi',1.5),b('prev','Önceden DVT veya PE',1.5),b('hem','Hemoptizi',1),b('ca','Aktif malignite',1),n('age','Yaş (D-dimer eşiği için)','yıl',58)],
+f(v,S){const cut=N(v.age)&&v.age>50?v.age*10:500,lik=S>4;
+return{v:fmt(S,1),u:'puan',h:lik?'PE olası (>4) → BT pulmoner anjiyografi':'PE olası değil (≤4) → D-dimer',lv:lik?'hi':S>=2?'mid':'ok',p:cl(S/12.5,0,1),rows:[['Üç kademeli',S<2?'Düşük':S<=6?'Orta':'Yüksek'],['D-dimer eşiği (yaşa göre)',fmt(cut,0)+' µg/L FEU']],
+d:P(['PE olası değilse: D-dimer < '+fmt(cut,0)+' µg/L FEU → PE dışlanır; yüksekse BTPA.','Klinik olasılık çok düşükse (<%15) <b>PERC</b>: yaş <50, nabız <100, SpO₂ ≥95, hemoptizi yok, östrojen yok, DVT/PE öyküsü yok, unilateral bacak şişliği yok, son 4 haftada cerrahi/travma yok → hepsi negatifse test gerekmez.','Hemodinamik instabilitede skor kullanılmaz: yatak başı EKO/BTPA. <a href="#p-pe">PE protokolü</a> · <a href="#spesi">sPESI</a>'])}}},
+
+{id:'spesi',t:'sPESI (PE prognozu)',c:'gogus',tags:'pulmoner emboli prognoz erken taburculuk',ref:'Jiménez D, et al. Arch Intern Med 2010 · ESC PE kılavuzu 2019',pts:1,
+F:[b('a','Yaş >80',1),b('c','Kanser',1),b('k','Kronik kalp yetmezliği veya kronik akciğer hastalığı',1),b('h','Nabız ≥110/dk',1,true),b('s','SKB <100 mmHg',1),b('o','SpO₂ <%90',1)],
+f(v,S){return{v:String(S),u:'/ 6',h:S?'Yüksek risk (30 gün mortalite ≈ %10,9)':'Düşük risk (30 gün mortalite ≈ %1,1)',lv:S?'mid':'ok',p:S/6,d:P(['sPESI ≥1 + RV disfonksiyonu (EKO/BT) + troponin pozitif → <b>orta–yüksek risk</b>: monitorize izlem, kurtarıcı tromboliz hazırlığı. sPESI 0, RV disfonksiyonu yok → erken taburculuk + DOAK düşünülebilir.'])}}},
+
+{id:'heart',t:'HEART skoru (göğüs ağrısı)',c:'kardiyo',tags:'göğüs ağrısı aks mace acil taburculuk troponin',ref:'Six AJ, et al. Neth Heart J 2008 · Backus BE, et al. Int J Cardiol 2013',
+F:[s('h','Öykü',[['Hafif şüpheli (0)',0],['Orta şüpheli (1)',1],['Yüksek şüpheli (2)',2]],1),s('e','EKG',[['Normal (0)',0],['Nonspesifik repolarizasyon / dal bloğu / LVH (1)',1],['Belirgin ST depresyonu (2)',2]]),s('a','Yaş',[['<45 (0)',0],['45–64 (1)',1],['≥65 (2)',2]],1),s('r','Risk faktörleri',[['Yok (0)',0],['1–2 risk faktörü (1)',1],['≥3 RF veya bilinen aterosklerotik hastalık (2)',2]],1),s('t','Troponin',[['≤ normal üst sınır (0)',0],['1–3 × ÜSN (1)',1],['>3 × ÜSN (2)',2]])],
+f(v,S){return{v:String(S),u:'/ 10',h:S<=3?'Düşük risk — 6 haftalık MACE ≈ %1,7':S<=6?'Orta risk — MACE ≈ %16,6':'Yüksek risk — MACE ≈ %50',lv:S>=7?'hi':S>=4?'mid':'ok',p:S/10,d:P(['Düşük risk + hs-troponin 0/1 sa algoritmasında negatif → erken taburculuk düşünülebilir. ST elevasyonu veya hemodinamik instabilitede kullanılmaz.','<a href="#p-aks">Akut koroner sendrom protokolü</a>'])}}},
+
+{id:'qtc',t:'QTc hesaplama',c:'kardiyo',tags:'qt uzaması bazett fridericia torsades ekg',ref:'Rautaharju PM, et al. AHA/ACCF/HRS 2009 · Drew BJ, et al. AHA bilimsel bildirisi 2010',
+F:[n('qt','QT','ms',440),n('hr','Kalp hızı','/dk',96),s('sex','Cinsiyet',SEX)],
+f({qt,hr,sex}){if(!N(qt,hr)||hr<=0)return NEED;const rr=60/hr,bz=qt/Math.sqrt(rr),fr=qt/Math.cbrt(rr),fm=qt+154*(1-rr),lim=sex?460:450;
+return{v:fmt(fr,0),u:'ms (Fridericia)',h:fr>=500?'≥500 ms — yüksek torsades riski':fr>lim?'QTc uzun':'QTc normal',lv:fr>=500?'hi':fr>lim?'mid':'ok',p:cl((fr-350)/200,0,1),rows:[['Bazett',fmt(bz,0)+' ms'],['Fridericia',fmt(fr,0)+' ms'],['Framingham',fmt(fm,0)+' ms'],['RR',fmt(rr,2)+' sn']],
+d:P(['Bazett yüksek kalp hızında fazla düzeltir; taşikardide Fridericia tercih edilir. Uzun: erkek >450, kadın >460 ms; ≥500 ms veya bazale göre >60 ms artış → QT uzatan ilaçları gözden geçir.','K⁺ ≥4 mmol/L ve Mg²⁺ ≥2 mg/dL tut. Torsades: MgSO₄ 2 g IV, gerekirse overdrive pacing / izoproterenol.'])}}},
+
+{id:'curb65',t:'CURB-65 (pnömoni)',c:'enf',tags:'toplum kökenli pnömoni tkp yatış yoğun bakım',ref:'Lim WS, et al. Thorax 2003 · BTS 2009 · ATS/IDSA TKP kılavuzu 2019',pts:1,
+F:[b('c','Konfüzyon (yeni)',1),b('u','Üre >42 mg/dL (BUN >19 mg/dL, >7 mmol/L)',1,true),b('r','Solunum sayısı ≥30/dk',1),b('b','SKB <90 veya DKB ≤60 mmHg',1),b('a','Yaş ≥65',1,true)],
+f(v,S){return{v:String(S),u:'/ 5',h:S<=1?'Düşük risk — ayaktan tedavi uygun olabilir':S==2?'Orta risk — kısa yatış / yakın izlem':'Ağır pnömoni — yatış, YB değerlendirmesi',lv:S>=3?'hi':S==2?'mid':'ok',p:S/5,rows:[['30 gün mortalite',S<=1?'<%3':S==2?'≈%9':'%15–40']],
+d:P(['ATS/IDSA <b>ağır TKP</b>: 1 majör (vazopresör gerektiren şok, MV gereksinimi) veya ≥3 minör kriter (RR ≥30, PaO₂/FiO₂ ≤250, multilober, konfüzyon, BUN ≥20, lökosit <4000, trombosit <100.000, ısı <36 °C, agresif sıvı gerektiren hipotansiyon) → YBÜ.','<a href="#p-abx">Ampirik antibiyotik rehberi</a>'])}}},
+
+{id:'news2',t:'NEWS2 (erken uyarı)',c:'acil',tags:'news erken uyarı kötüleşme hemşire izlem sepsis tarama',ref:'Royal College of Physicians. NEWS2, 2017',
+F:[n('rr','Solunum sayısı','/dk',22),n('spo2','SpO₂ (Skala 1)','%',95),s('o2','Oksijen',[['Oda havası',0],['Oksijen alıyor (+2)',2]]),n('sbp','Sistolik KB','mmHg',108),n('hr','Nabız','/dk',104),s('avpu','Bilinç',[['Uyanık (A)',0],['Yeni konfüzyon / V / P / U (+3)',3]]),n('t','Ateş','°C',38.4,.1)],
+f({rr,spo2,o2,sbp,hr,avpu,t}){if(!N(rr,spo2,sbp,hr,t))return NEED;const a=[rr<=8?3:rr<=11?1:rr<=20?0:rr<=24?2:3,spo2<=91?3:spo2<=93?2:spo2<=95?1:0,o2,sbp<=90?3:sbp<=100?2:sbp<=110?1:sbp<=219?0:3,hr<=40?3:hr<=50?1:hr<=90?0:hr<=110?1:hr<=130?2:3,avpu,t<=35?3:t<=36?1:t<=38?0:t<=39?1:2];const S=a.reduce((x,y)=>x+y,0),r3=a.includes(3);
+return{v:String(S),u:'puan',h:S>=7?'Yüksek: acil yanıt, sürekli monitör, YB ekibi':S>=5?'Orta: acil hekim değerlendirmesi, saatlik izlem':r3?'Tek parametre 3: acil koğuş değerlendirmesi':'Düşük: 4–6 saatte bir izlem',lv:S>=7?'hi':S>=5||r3?'mid':'ok',p:cl(S/15,0,1),rows:[['Solunum',a[0]],['SpO₂',a[1]],['O₂',a[2]],['SKB',a[3]],['Nabız',a[4]],['Bilinç',a[5]],['Ateş',a[6]]],
+d:P(['Hiperkapnik solunum yetmezliğinde (hedef SpO₂ %88–92) Skala 2 kullanılır. NEWS2 ≥5 → sepsis açısından değerlendir: <a href="#p-sepsis">Sepsis protokolü</a>'])}}},
+
+{id:'sofa',t:'SOFA skoru',c:'acil',tags:'sepsis-3 organ yetmezliği yoğun bakım mortalite',ref:'Vincent JL, et al. Intensive Care Med 1996 · Singer M, et al. JAMA 2016 (Sepsis-3)',
+F:[n('pf','PaO₂/FiO₂','mmHg',180),b('mv','Solunum desteği var (NIV/IMV)',1,true,1),n('plt','Trombosit','×10³/µL',88),n('bil','Bilirubin','mg/dL',2.4,.1),s('cv','Kardiyovasküler',[['OAB ≥70 (0)',0],['OAB <70 (1)',1],['Dopamin ≤5 veya dobutamin (2)',2],['Dopamin >5 / adrenalin ≤0,1 / noradrenalin ≤0,1 mcg/kg/dk (3)',3],['Dopamin >15 / adrenalin >0,1 / noradrenalin >0,1 mcg/kg/dk (4)',4]],3,1),n('gcs','Glasgow koma skalası','',14),n('cr','Kreatinin','mg/dL',2.1,.01),n('uo','İdrar (24 saat, ops.)','mL/gün',0)],
+f({pf,mv,plt,bil,cv,gcs,cr,uo}){if(!N(pf,plt,bil,gcs,cr))return NEED;const r=pf>=400?0:pf>=300?1:pf>=200?2:pf>=100?(mv?3:2):(mv?4:2),p=plt>=150?0:plt>=100?1:plt>=50?2:plt>=20?3:4,l=bil<1.2?0:bil<2?1:bil<6?2:bil<12?3:4,g=gcs>=15?0:gcs>=13?1:gcs>=10?2:gcs>=6?3:4;let k=cr<1.2?0:cr<2?1:cr<3.5?2:cr<5?3:4;if(N(uo)&&uo>0)k=Math.max(k,uo<200?4:uo<500?3:0);const S=r+p+l+cv+g+k;
+return{v:String(S),u:'/ 24',h:S>=12?'Çoklu organ yetmezliği — mortalite yüksek':S>=2?'Organ disfonksiyonu (≥2 puan artış = sepsis)':'Belirgin organ disfonksiyonu yok',lv:S>=10?'hi':S>=2?'mid':'ok',p:S/24,rows:[['Solunum',r],['Koagülasyon',p],['Karaciğer',l],['Kardiyovasküler',cv],['Santral sinir sistemi',g],['Böbrek',k]],
+d:P(['Sepsis-3: enfeksiyon + SOFA’da bazale göre ≥2 artış (~%10 hastane mortalitesi). Septik şok: sıvıya rağmen OAB ≥65 için vazopresör + laktat >2 mmol/L.','<a href="#p-sepsis">Sepsis protokolü</a>'])}}},
+
+{id:'gks',t:'Glasgow koma skalası',c:'noro',tags:'gks gcs bilinç kafa travması entübasyon',ref:'Teasdale G, Jennett B. Lancet 1974',
+F:[s('e','Göz açma (E)',[['Spontan (4)',4],['Sese (3)',3],['Ağrıya (2)',2],['Yok (1)',1]],1),s('v','Sözel yanıt (V)',[['Oryante (5)',5],['Konfüze (4)',4],['Uygunsuz kelimeler (3)',3],['Anlamsız sesler (2)',2],['Yok (1)',1]],1),s('m','Motor yanıt (M)',[['Emirlere uyar (6)',6],['Ağrıyı lokalize eder (5)',5],['Ağrıdan çeker (4)',4],['Anormal fleksiyon (3)',3],['Ekstansiyon (2)',2],['Yok (1)',1]])],
+f(v,S){return{v:String(S),u:'/ 15',h:S<=8?'Ağır — hava yolu koruması değerlendir':S<=12?'Orta':'Hafif',lv:S<=8?'hi':S<=12?'mid':'ok',p:(S-3)/12,rows:[['Kayıt',`E${v.e} V${v.v} M${v.m}`]],d:P(['Entübe hastada sözel yanıt “T” olarak kaydedilir (ör. E3 VT M5). Bileşenleri ayrı ayrı raporlayın.'])}}},
+
+{id:'ards',t:'Ventilatör: İVA, tidal volüm, P/F',c:'acil',tags:'ards akciğer koruyucu ventilasyon ideal vücut ağırlığı berlin driving pressure prone',ref:'ARDSNet, NEJM 2000 · ATS/ESICM/SCCM ARDS kılavuzu 2024 · Matthay MA, et al. Global ARDS tanımı, AJRCCM 2024',
+F:[n('h','Boy','cm',170),s('sex','Cinsiyet',SEX),n('pao2','PaO₂','mmHg',78),n('fio2','FiO₂','%',60),n('peep','PEEP','cmH₂O',10),n('pp','Plato basıncı (ops.)','cmH₂O',27)],
+f({h,sex,pao2,fio2,peep,pp}){if(!N(h))return NEED;const pbw=(sex?45.5:50)+.91*(h-152.4),pf=N(pao2,fio2)&&fio2>0?pao2/(fio2/100):NaN,dp=N(pp,peep)&&pp>0?pp-peep:NaN;
+const cat=!N(pf)?'—':pf>300?'ARDS kriteri yok':pf>200?'Hafif ARDS':pf>100?'Orta ARDS':'Ağır ARDS';const no=['Hedef: VT 4–8 (başlangıç 6) mL/kg İVA, plato ≤30 cmH₂O, sürüş basıncı <15 cmH₂O.'];
+if(N(pf)&&pf<150)no.push('<b>P/F <150:</b> günde ≥12–16 saat prone pozisyon (PROSEVA); erken dönemde nöromüsküler blokaj seçilmiş hastada; dirençli hipoksemide VV-ECMO merkezine danış.');
+if(N(dp)&&dp>=15)no.push('<b>Sürüş basıncı ≥15:</b> tidal volümü azalt (4–5 mL/kg’a kadar), PEEP titrasyonunu gözden geçir.');
+no.push('Berlin kriterleri PEEP ≥5 cmH₂O altında geçerlidir. 2024 global tanım SpO₂/FiO₂ ≤315’i (SpO₂ ≤%97) ve HFNC ≥30 L/dk’yı da kabul eder.');
+return{v:fmt(pbw*6,0),u:'mL (6 mL/kg)',h:'İdeal vücut ağırlığı '+fmt(pbw,1)+' kg',lv:N(pf)&&pf<=100?'hi':N(pf)&&pf<=300?'mid':'ok',p:N(pf)?cl(pf/450,0,1):undefined,rows:[['VT 4 / 6 / 8 mL/kg',`${fmt(pbw*4,0)} / ${fmt(pbw*6,0)} / ${fmt(pbw*8,0)} mL`],['PaO₂/FiO₂',fmt(pf,0)+' mmHg'],['Sınıf',cat],['Sürüş basıncı',N(dp)?fmt(dp,0)+' cmH₂O':'—']],d:P(no)}}},
+
+{id:'infuzyon',t:'İnfüzyon hızı hesaplayıcı',c:'acil',tags:'mcg/kg/dk ml/saat noradrenalin dopamin dobutamin vazopressin insülin heparin propofol midazolam amiodaron terlipressin somatostatin perfüzör',ref:'Ürün bilgileri; SSC 2021; ESGE 2021; Baveno VII. Seyreltmeler örnektir — kurum standart dilüsyonunuzu girin.',
+F:[s('drug','İlaç',DR.map((d,i)=>[d[0],i])),n('wt','Ağırlık','kg',70),n('amt','Toplam ilaç miktarı',v=>DR[v.drug][2],8),n('vol','Toplam hacim','mL',100),n('dose','Hedef doz',v=>DR[v.drug][4],.1,'any')],
+on(id,set){if(id!=='drug')return;const d=DR[+$('#i-drug').value];set('amt',d[1]);set('vol',d[3]);set('dose',d[5])},
+f({drug,wt,amt,vol,dose}){const d=DR[drug],u=d[4],kg=u.includes('kg');if(!N(amt,vol,dose)||amt<=0||vol<=0||(kg&&!N(wt)))return NEED;const c=amt/vol,ph=UF[u](dose,wt),rate=ph/c;
+const steps=[...new Set([0,.25,.5,.75,1].map(t=>+(d[6]+(d[7]-d[6])*t).toPrecision(3)))];const out=dose<d[6]||dose>d[7];
+const cs=d[2]=='mg'?`${fmt(c*1000,1)} mcg/mL (${fmt(c,3)} mg/mL)`:`${fmt(c,3)} Ü/mL`;
+return{v:fmt(rate,1),u:'mL/sa',h:`${d[0]} ${fmt(dose,3)} ${u}`,lv:out?'mid':'ok',p:d[7]>d[6]?cl((dose-d[6])/(d[7]-d[6]),0,1):undefined,rows:[['Konsantrasyon',cs],['1 mL/sa =',fmt(dose/rate,4)+' '+u],['Saatlik ilaç',fmt(ph,3)+' '+d[2]+'/sa']],
+d:(out?'<p><b>Doz olağan aralığın dışında</b> ('+fmt(d[6],3)+'–'+fmt(d[7],3)+' '+u+').</p>':'')+(d[8]?'<p>'+d[8]+'</p>':'')+tbl(['Doz ('+u+')','mL/sa'],steps.map(x=>[fmt(x,3),fmt(UF[u](x,wt)/c,1)]))}}},
+
+{id:'4t',t:'4T skoru (HIT)',c:'hem',tags:'heparin ilişkili trombositopeni hit pf4',ref:'Lo GK, et al. J Thromb Haemost 2006 · ASH HIT kılavuzu 2018',
+F:[s('t1','Trombositopeni',[['>%50 düşüş ve nadir ≥20.000 (2)',2],['%30–50 düşüş veya nadir 10–19.000 (1)',1],['<%30 düşüş veya nadir <10.000 (0)',0]]),s('t2','Zamanlama',[['5–10. gün veya son 30 günde heparin + ≤1 gün (2)',2],['Uyumlu ama belirsiz, >10. gün, veya 30–100 gün önce heparin + ≤1 gün (1)',1],['Yakın heparin maruziyeti olmadan <4. gün (0)',0]]),s('t3','Tromboz / sekel',[['Yeni tromboz, deri nekrozu, bolus sonrası sistemik reaksiyon (2)',2],['İlerleyen/tekrarlayan tromboz, eritemli deri lezyonu, şüpheli tromboz (1)',1],['Yok (0)',0]],2),s('t4','Başka neden',[['Belirgin başka neden yok (2)',2],['Olası başka neden (1)',1],['Kesin başka neden (0)',0]],1)],
+f(v,S){return{v:String(S),u:'/ 8',h:S>=6?'Yüksek olasılık':S>=4?'Orta olasılık':'Düşük olasılık (NPV ≈ %99)',lv:S>=6?'hi':S>=4?'mid':'ok',p:S/8,
+d:P(S>=4?['<b>Tüm heparinleri kes</b> (flaşlar ve heparin kaplı kateterler dahil) ve heparin dışı antikoagülan başla: argatroban, bivalirudin, fondaparinuks veya DOAK. Anti-PF4 (HIT ELISA) gönder; pozitifse fonksiyonel test.','Trombosit düzelene dek (>150.000) varfarin başlama; rutin trombosit transfüzyonu yapma. Alt ekstremite Doppler US.']:['HIT olası değil: heparine devam, başka nedenleri araştır; anti-PF4 testi önerilmez.'])}}},
+
+{id:'dic',t:'ISTH DİK skoru',c:'hem',tags:'dissemine intravasküler koagülasyon dik dic d-dimer fibrinojen',ref:'Taylor FB, et al. ISTH 2001 · Levi M, et al. BJH 2009 · ISTH SSC 2013',
+F:[s('pl','Trombosit',[['>100.000 (0)',0],['50–100.000 (1)',1],['<50.000 (2)',2]],1),s('dd','D-dimer / fibrin yıkım ürünü',[['Artış yok (0)',0],['Orta artış (2)',2],['Belirgin artış (3)',3]],1),s('pt','PT uzaması',[['<3 sn (0)',0],['3–6 sn (1)',1],['>6 sn (2)',2]],1),s('fb','Fibrinojen',[['>1 g/L (0)',0],['≤1 g/L (1)',1]])],
+f(v,S){return{v:String(S),u:'/ 8',h:S>=5?'Aşikâr DİK ile uyumlu':'Aşikâr DİK değil — 1–2 günde tekrarla',lv:S>=5?'hi':S>=3?'mid':'ok',p:S/8,
+d:P(['Altta yatan nedeni tedavi et (sepsis, malignite, obstetrik, travma).','Kanayan hastada: trombosit <50.000 → trombosit; uzamış PT/aPTT → TDP 15–30 mL/kg; fibrinojen <1,5 g/L → kriyopresipitat/fibrinojen konsantresi. Kanamasız hastada trombosit <10–20.000’de profilaktik.','Trombozun baskın olduğu DİK’te terapötik heparin düşünülebilir; kanaması olmayan kritik hastada VTE profilaksisi.'])}}},
+
+{id:'padua',t:'Padua VTE risk skoru',c:'hem',tags:'tromboprofilaksi dmah enoksaparin yatan hasta vte',ref:'Barbar S, et al. J Thromb Haemost 2010 · ASH VTE profilaksi kılavuzu 2018',pts:1,
+F:[b('ca','Aktif kanser',3),b('pv','Önceden VTE',3),b('mob','Mobilite azalması (≥3 gün yatak istirahati)',3,true),b('thr','Bilinen trombofili',3),b('tr','Son 1 ayda travma / cerrahi',2),b('age','Yaş ≥70',1,true),b('hf','Kalp / solunum yetmezliği',1),b('mi','Akut MI veya iskemik inme',1),b('inf','Akut enfeksiyon / romatolojik hastalık',1,true),b('ob','Obezite (VKİ ≥30)',1),b('hor','Hormon tedavisi',1)],
+f(v,S){return{v:String(S),u:'puan',h:S>=4?'Yüksek VTE riski — farmakolojik profilaksi':'Düşük VTE riski — profilaksi gerekmez',lv:S>=4?'mid':'ok',p:cl(S/10,0,1),
+d:P(['Kanama riski kabul edilebilirse (IMPROVE): <b>enoksaparin 40 mg SC/gün</b> (KrKl <30 mL/dk: 20–30 mg/gün veya UFH 5000 Ü SC 2–3×/gün) veya fondaparinuks 2,5 mg/gün.','Kanama riski yüksekse mekanik profilaksi (aralıklı pnömatik kompresyon).'])}}},
+
+{id:'plasmic',t:'PLASMIC skoru (TTP)',c:'hem',tags:'trombotik trombositopenik purpura adamts13 plazmaferez mikroanjiyopatik hemolitik anemi tma',ref:'Bendapudi PK, et al. Lancet Haematol 2017 · ISTH TTP kılavuzu 2020',pts:1,
+F:[b('p','Trombosit <30.000/µL',1,true),b('h','Hemoliz (retikülosit >%2,5, haptoglobin saptanamaz veya indirekt bilirubin >2 mg/dL)',1,true),b('c','Aktif kanser yok',1,true),b('t','Solid organ / kök hücre nakli yok',1,true),b('m','MCV <90 fL',1),b('i','INR <1,5',1,true),b('r','Kreatinin <2,0 mg/dL',1,true)],
+f(v,S){return{v:String(S),u:'/ 7',h:S>=6?'Yüksek olasılık (ADAMTS13 <%10 olasılığı ≈ %62–82)':S==5?'Orta olasılık':'Düşük olasılık',lv:S>=6?'hi':S==5?'mid':'ok',p:S/7,
+d:P(['Periferik yaymada şistosit (>%1) arayın; <b>ADAMTS13</b> tedavi öncesi alın.','Yüksek olasılıkta beklemeden: <b>plazma değişimi</b> (1–1,5 plazma hacmi/gün), metilprednizolon 1 g/gün × 3 veya prednizolon 1 mg/kg, kaplasizumab; rituksimab eklenmesi. Yaşamı tehdit eden kanama yoksa <b>trombosit transfüzyonundan kaçının</b>.'])}}},
+
+{id:'retik',t:'Retikülosit indeksi ve Mentzer',c:'hem',tags:'anemi retikülosit üretim indeksi talasemi demir eksikliği mentzer',ref:'Hillman RS, Finch CA. Red Cell Manual · Mentzer WC. Lancet 1973',
+F:[n('ret','Retikülosit','%',1.2,.1),n('hct','Hematokrit','%',26,.1),n('mcv','MCV','fL',72),n('rbc','Eritrosit','×10⁶/µL',4.1,.01)],
+f({ret,hct,mcv,rbc}){if(!N(ret,hct))return NEED;const cr=ret*hct/45,mf=hct>=40?1:hct>=30?1.5:hct>=20?2:2.5,rpi=cr/mf,mz=N(mcv,rbc)&&rbc?mcv/rbc:NaN;
+return{v:fmt(rpi,2),u:'RPİ',h:rpi>=2?'Yeterli kemik iliği yanıtı: hemoliz / kanama':'Hipoproliferatif anemi',lv:rpi>=2?'mid':'ok',p:cl(rpi/4,0,1),rows:[['Düzeltilmiş retikülosit',fmt(cr,2)+' %'],['Matürasyon faktörü',fmt(mf,1)],['Mentzer indeksi',fmt(mz,1)]],
+d:P(['RPİ <2: demir/B12/folat eksikliği, kronik hastalık, böbrek yetmezliği, kemik iliği yetmezliği. RPİ ≥2: hemoliz (LDH, indirekt bilirubin, haptoglobin, DAT) veya akut kan kaybı.',N(mz)?'Mikrositozda Mentzer '+fmt(mz,1)+': '+(mz<13?'<13 → <b>talasemi taşıyıcılığı</b> lehine (Hb elektroforezi).':'>13 → <b>demir eksikliği</b> lehine (ferritin, TSAT).'):''])}}},
+
+{id:'ganzoni',t:'Demir açığı (Ganzoni) ve IV demir',c:'hem',tags:'demir eksikliği anemisi iv demir ferrik karboksimaltoz demir sükroz',ref:'Ganzoni AM. Schweiz Med Wochenschr 1970 · Ferrik karboksimaltoz KÜB · ECCO 2015 anemi uzlaşısı',
+F:[n('wt','Ağırlık','kg',62),n('hb','Hemoglobin','g/dL',8.4,.1),n('th','Hedef Hb','g/dL',15,.1),n('st','Depo demir','mg',500)],
+f({wt,hb,th,st}){if(!N(wt,hb,th))return NEED;const dfc=wt*(th-hb)*2.4+(N(st)?st:0);const fcm=hb<10?(wt<70?1500:2000):hb<14?(wt<70?1000:1500):500;
+return{v:fmt(Math.max(dfc,0),0),u:'mg demir',h:'Ferrik karboksimaltoz basitleştirilmiş şema: '+fmt(fcm,0)+' mg',lv:hb<8?'mid':'ok',p:cl(dfc/2500,0,1),rows:[['FCM toplam (KÜB tablosu)',fmt(fcm,0)+' mg'],['FCM doz sayısı (≤1000 mg/hafta)',String(Math.ceil(fcm/Math.min(1000,20*wt)))],['Demir sükroz (200 mg/doz)',Math.ceil(Math.max(dfc,0)/200)+' doz']],
+d:P(['Ganzoni: ağırlık × (hedef Hb − Hb) × 2,4 + depo demir (≥35 kg için 500 mg). Hedef Hb ≥35 kg için genelde 15 g/dL alınır.','Ferrik karboksimaltoz tek doz ≤1000 mg veya ≤20 mg/kg, dozlar arası ≥7 gün; tekrarlayan dozlarda hipofosfatemi izleyin. Aktif bakteriyemide IV demir ertelenir.'])}}},
+
+{id:'ans',t:'Mutlak nötrofil sayısı',c:'onko',tags:'ans anc nötropeni febril',ref:'IDSA febril nötropeni 2010 · ESMO 2016',
+F:[n('wbc','Lökosit','×10³/µL',1.8,.1),n('neu','Segment nötrofil','%',18),n('band','Çomak','%',2)],
+f({wbc,neu,band}){if(!N(wbc,neu))return NEED;const a=wbc*1000*(neu+(band||0))/100;
+return{v:fmt(a,0),u:'/µL',h:a<100?'Derin nötropeni':a<500?'Ağır nötropeni':a<1000?'Orta nötropeni':a<1500?'Hafif nötropeni':'Nötropeni yok',lv:a<500?'hi':a<1500?'mid':'ok',p:cl(a/3000,0,1),d:P(['ANS <500 (veya 48 saatte <500’e düşmesi beklenen) + ateş ≥38,3 °C (veya ≥38,0 °C ≥1 saat) = febril nötropeni: <b>≤60 dakikada antibiyotik</b>. <a href="#p-fn">Febril nötropeni</a> · <a href="#mascc">MASCC</a>'])}}},
+
+{id:'mascc',t:'MASCC skoru (febril nötropeni)',c:'onko',tags:'febril nötropeni düşük risk ayaktan oral antibiyotik',ref:'Klastersky J, et al. J Clin Oncol 2000 · ESMO febril nötropeni kılavuzu 2016',pts:1,
+F:[s('bur','Hastalık yükü / semptomlar',[['Yok veya hafif (5)',5],['Orta (3)',3],['Ağır / moribund (0)',0]]),b('hyp','Hipotansiyon yok (SKB >90)',5,true),b('copd','KOAH yok',4,true),b('fun','Solid tümör veya önceden fungal enfeksiyon yok',4,true),b('deh','Parenteral sıvı gerektiren dehidratasyon yok',3,true),b('out','Ateş başladığında ayaktan',3),b('age','Yaş <60',2,true)],
+f(v,S){return{v:String(S),u:'/ 26',h:S>=21?'Düşük risk — oral tedavi / ayaktan uygun olabilir':'Yüksek risk — yatış ve IV antibiyotik',lv:S>=21?'ok':'hi',p:S/26,d:P(['Düşük risk: siprofloksasin 500–750 mg 2×/gün + amoksisilin-klavulanat; ilk doz ve birkaç saat gözlem hastanede; telefonla ulaşılabilirlik ve ≤1 saatte başvuru imkânı şart.','<a href="#p-fn">Febril nötropeni protokolü</a>'])}}},
+
+{id:'insulin',t:'Hastane içi bazal-bolus insülin',c:'endo',tags:'insülin başlangıç bazal bolus düzeltme skalası rabbit kan şekeri yatan hasta',ref:'ADA Standards of Care 2025, Bölüm 16 · Umpierrez GE, et al. Diabetes Care 2007 (RABBIT-2)',
+F:[n('wt','Ağırlık','kg',78),n('glu','Ortalama glukoz','mg/dL',230),b('risk','≥70 yaş veya eGFR <30 (hipoglisemi riski)',1,false,1),s('diet','Beslenme',[['Oral besleniyor',1],['Oral alım yok / çok az',0]])],
+f({wt,glu,risk,diet}){if(!N(wt))return NEED;const fac=risk?.25:N(glu)&&glu>=200?.5:.4,tdd=wt*fac,bas=tdd/2,pr=diet?tdd/2/3:0,col=risk?0:N(glu)&&glu>=250?2:1;
+return{v:fmt(tdd,0),u:'Ü/gün',h:`Bazal ${fmt(bas,0)} Ü/gün`+(diet?` + öğün başı ${fmt(pr,0)} Ü`:' (yemek yokken prandiyal verme)'),lv:'ok',rows:[['Katsayı',fmt(fac,2)+' Ü/kg/gün'],['Bazal (glarjin/detemir)',fmt(bas,0)+' Ü, günde 1'],['Prandiyal (hızlı etkili)',diet?fmt(pr,0)+' Ü × 3':'—']],
+d:tbl(['Öğün öncesi glukoz (mg/dL)','Duyarlı','Olağan','Dirençli'],[['141–180','2','4','6'],['181–220','4','6','8'],['221–260','6','8','10'],['261–300','8','10','12'],['301–350','10','12','14'],['>350','12','14','16']])+P(['Önerilen düzeltme sütunu: <b>'+['duyarlı','olağan','dirençli'][col]+'</b> (RABBIT-2; yatmadan önce yarı doz). Hedef glukoz <b>140–180 mg/dL</b>; yalnız düzeltme (sliding scale) insülini önerilmez.','Glukoz <70 mg/dL → tedaviyi gözden geçir, toplam dozu %10–20 azalt. Açlıkta bazalı %20 azaltmayı düşünün.'])}}},
+
+{id:'steroid',t:'Steroid eşdeğer dönüştürücü',c:'endo',tags:'kortikosteroid prednizolon metilprednizolon deksametazon hidrokortizon eşdeğer',ref:'Liu D, et al. Allergy Asthma Clin Immunol 2013 · Endocrine Society adrenal yetmezlik kılavuzu 2016',
+F:[s('dr','İlaç',[['Hidrokortizon',20],['Prednizolon / prednizon',5],['Metilprednizolon',4],['Deksametazon',.75]],1),n('dose','Doz','mg/gün',40)],
+f({dr,dose}){if(!N(dose))return NEED;const pe=dose/dr*5;const L=[['Hidrokortizon',20,'1','8–12 sa'],['Prednizolon',5,'0,8','12–36 sa'],['Metilprednizolon',4,'0,5','12–36 sa'],['Deksametazon',.75,'0','36–72 sa']];
+return{v:fmt(pe,1),u:'mg prednizolon eşdeğeri',h:pe>7.5?'Suprafizyolojik doz — >3 haftada HPA baskılanması olası':'Fizyolojik aralığa yakın',lv:pe>=20?'mid':'ok',p:cl(pe/80,0,1),
+d:tbl(['İlaç','Eşdeğer doz','Mineralokortikoid','Biyolojik yarı ömür'],L.map(x=>[x[0],fmt(pe/5*x[1],2)+' mg',x[2],x[3]]),L.findIndex(x=>x[1]==dr))+P(['Prednizolon ≥5 mg/gün ≥3–4 hafta → kademeli azaltma ve stres dozu eğitimi. Cerrahi/akut hastalıkta stres dozu: hidrokortizon 50–100 mg IV 6–8 saatte bir (ağırlığa göre).'])}}},
+
+{id:'vki',t:'VKİ, VYA ve ideal ağırlık',c:'genel',tags:'bmi vücut kitle indeksi vücut yüzey alanı mosteller ideal kilo düzeltilmiş ağırlık',ref:'WHO · Mosteller RD. NEJM 1987 · Devine BJ. Drug Intell Clin Pharm 1974',
+F:[n('h','Boy','cm',172),n('wt','Ağırlık','kg',94),s('sex','Cinsiyet',SEX)],
+f({h,wt,sex}){if(!N(h,wt)||h<=0)return NEED;const m=h/100,bmi=wt/(m*m),bsa=Math.sqrt(h*wt/3600),ibw=(sex?45.5:50)+.91*(h-152.4),adj=ibw+.4*(wt-ibw);
+return{v:fmt(bmi,1),u:'kg/m²',h:bmi<18.5?'Zayıf':bmi<25?'Normal':bmi<30?'Fazla kilolu':bmi<35?'Obez sınıf I':bmi<40?'Obez sınıf II':'Obez sınıf III',lv:bmi>=35||bmi<16?'hi':bmi>=25||bmi<18.5?'mid':'ok',p:cl((bmi-15)/30,0,1),rows:[['VYA (Mosteller)',fmt(bsa,2)+' m²'],['İdeal vücut ağırlığı',fmt(ibw,1)+' kg'],['Düzeltilmiş ağırlık',fmt(adj,1)+' kg']],
+d:P(['Gerçek ağırlık > %120 İVA ise aminoglikozid, KrKl (Cockcroft–Gault) ve bazı ilaçlar için düzeltilmiş ağırlık kullanılır. Ventilatör ayarında İVA.'])}}}
+];
+
+/* ---------- protocols ---------- */
+const PROTO=[
+{id:'p-arrest',t:'Kardiyak arrest (İYD)',c:'acil',tags:'ileri yaşam desteği kpr cpr vf asistoli nea adrenalin amiodaron 4h4t rosc',ref:'ERC Resüsitasyon Kılavuzu 2021 · AHA KPR ve AKB Kılavuzu 2020/2025 güncellemeleri',
+L:'Yanıtsız ve normal solunumu yoksa: yardım çağır, göğüs kompresyonuna başla, defibrilatörü bağla.',
+S:[['0. dk','Temel',["KPR 30:2 — hız 100–120/dk, derinlik 5–6 cm, tam geri çekilme; kesintiler <10 sn.","Ritim analizi her 2 dakikada; kompresör her döngüde değişsin.","IV/IO erişim, O₂, monitör, kapnografi (ETCO₂ ani artışı = olası ROSC)."]],
+['Şoklanabilir','VF / nabızsız VT',["Şok (bifazik 150–200 J, sonra eşit veya artan) → hemen 2 dk KPR.","3. şoktan sonra <b>adrenalin 1 mg IV/IO</b> + <b>amiodaron 300 mg IV</b>.","Adrenalin her 3–5 dk (alternan döngülerde); 5. şoktan sonra amiodaron 150 mg (alternatif lidokain 1–1,5 mg/kg)."]],
+['Şoklanamaz','Asistoli / NEA',["<b>Adrenalin 1 mg IV/IO</b> mümkün olan en kısa sürede, sonra her 3–5 dk.","Her 2 dakikada ritim kontrolü; şoklanabilir ritme dönerse sol kola geç."]],
+['Sürekli','Geri döndürülebilir nedenler',["<b>4H:</b> hipoksi, hipovolemi, hipo/hiperkalemi ve metabolik, hipotermi. <b>4T:</b> tromboz (koroner/pulmoner), tamponad, toksinler, tansiyon pnömotoraks.","Hiperkalemi: %10 CaCl₂ 10 mL IV + 10 Ü insülin/25 g glukoz; diyaliz.","Arrestte PE şüphesi: <b>alteplaz 50 mg IV bolus</b>, KPR’yi 60–90 dk sürdür.","İleri hava yolu sonrası kesintisiz kompresyon + 10 soluk/dk."]],
+['ROSC','Resüsitasyon sonrası',["SpO₂ %94–98, PaCO₂ 35–45 mmHg, OAB >65 mmHg (sistolik >100).","12 derivasyon EKG: ST elevasyonu → acil koroner anjiyografi.","Ateşten kaçın (≥72 saat ≤37,5 °C); glukoz 140–180 mg/dL; nöbet için EEG.","Nöroprognoz ≥72 saatte, multimodal."]]]},
+
+{id:'p-sepsis',t:'Sepsis ve septik şok',c:'acil',tags:'septik şok antibiyotik laktat sıvı noradrenalin vazopressin hidrokortizon ssc 2021 bundle',ref:'Evans L, et al. Surviving Sepsis Campaign 2021, Crit Care Med 2021',
+L:'Sepsis: enfeksiyona düzensiz konak yanıtı sonucu SOFA’da ≥2 puan artış. Septik şok: OAB ≥65 için vazopresör + sıvıya rağmen laktat >2 mmol/L.',
+S:[['0–1 saat','Tanı ve ilk paket',["Tarama: <a href='#news2'>NEWS2</a>, <a href='#sofa'>SOFA</a>; qSOFA tek başına tarama aracı olarak önerilmez.","Laktat ölç; >2 mmol/L ise 2–4 saatte tekrarla.","Antibiyotikten önce ≥2 set kan kültürü — antibiyotiği geciktirmeden.","Şok veya sepsis olasılığı yüksek: <b>geniş spektrum antibiyotik ≤1 saat</b>. Şok yok ve olasılık belirsiz: hızlı değerlendirme, ≤3 saatte karar.","Hipoperfüzyon: ilk 3 saatte <b>30 mL/kg kristaloid</b> (dengeli kristaloid tercih); dinamik ölçümler ve kapiller dolum ile yeniden değerlendir."]],
+['Vazopresör','Hedef OAB ≥65 mmHg',["İlk seçenek <b>noradrenalin</b>; santral kateter beklenmeden periferik geniş damardan başlanabilir. <a href='#infuzyon'>İnfüzyon hesabı</a>","Noradrenalin 0,25–0,5 mcg/kg/dk → <b>vazopressin 0,03 Ü/dk</b> ekle.","Yeterli volüm ve OAB’ye rağmen kardiyak disfonksiyon + hipoperfüzyon: dobutamin ekle veya adrenaline geç.","Noradrenalin/adrenalin ≥0,25 mcg/kg/dk ≥4 saat: <b>hidrokortizon 200 mg/gün</b> (50 mg IV 6 saatte bir veya infüzyon).","Mümkün olan en kısa sürede arter kanülü."]],
+['1–6 saat','Kaynak ve destek',["Kaynak kontrolü (drenaj, debridman, enfekte kateterin çekilmesi) en kısa sürede.","MV’de 6 mL/kg İVA, plato ≤30 cmH₂O. <a href='#ards'>Ventilatör hesabı</a>","Glukoz ≥180 mg/dL → insülin, hedef 144–180.","Transfüzyon eşiği Hb <7 g/dL.","Bikarbonat yalnız pH ≤7,2 ve AKI evre 2–3’te düşünülebilir."]],
+['Günlük','Yeniden değerlendirme',["Antibiyotiği her gün daralt/kes; olası süre 7 gün; prokalsitonin ile kesme kararı desteklenebilir.","VTE profilaksisi (DMAH), stres ülseri profilaksisi (risk varsa)."]]]},
+
+{id:'p-anafilaksi',t:'Anafilaksi',c:'acil',tags:'alerji adrenalin im epinefrin şok bronkospazm anjiyoödem triptaz glukagon',ref:'Cardona V, et al. WAO 2020 · Resuscitation Council UK 2021 · EAACI 2021',
+L:'Ani başlangıçlı deri/mukoza tutulumu + solunum veya dolaşım bulgusu; ya da bilinen alerjen sonrası hipotansiyon/bronkospazm/larenks tutulumu (deri bulgusu olmasa da).',
+S:[['Hemen','Adrenalin IM',["<b>Adrenalin 0,5 mg IM</b> (1 mg/mL’den 0,5 mL) uyluk anterolateral; 0,01 mg/kg, max 0,5 mg.","5 dakikada yanıt yoksa tekrarla.","Supin + bacaklar yukarı (solunum sıkıntısında yarı oturur; gebede sol lateral). Ani ayağa kaldırmayın."]],
+['5–15 dk','Destek',["Yüksek akım O₂, iki geniş damar yolu.","Hipotansiyon: kristaloid 500–1000 mL hızlı bolus, tekrarlanabilir.","Bronkospazm: salbutamol 5 mg nebül; stridorda nebül adrenalin destek olarak."]],
+['Refrakter','2 doz IM adrenaline yanıtsız',["<b>Adrenalin IV infüzyon 0,05–0,1 mcg/kg/dk</b>, monitörize ortamda titre (bolus yalnız arrestte veya deneyimli ellerde 20–50 mcg).","β-bloker kullanan hasta: <b>glukagon 1–2 mg IV</b> 5 dakikada, sonra 5–15 mcg/dk.","Erken anestezi/YB desteği, zor hava yolu hazırlığı."]],
+['Sonra','Gözlem ve taburculuk',["Antihistaminik yalnız deri semptomları için; kortikosteroid rutin önerilmez.","Serum triptaz: resüsitasyon sonrası hemen, 1–2. saatte ve ≥24 saatte.","Gözlem: hızlı yanıt ≥6 saat; 2 doz adrenalin, ağır reaksiyon veya astım öyküsünde ≥12 saat.","Taburculukta 2 adet adrenalin otoenjektör reçetesi, eğitim ve alerji polikliniği sevki."]]]},
+
+{id:'p-aks',t:'Akut koroner sendrom',c:'kardiyo',tags:'stemi nstemi miyokard infarktüsü pkg aspirin tikagrelor prasugrel heparin troponin',ref:'Byrne RA, et al. 2023 ESC AKS kılavuzu, Eur Heart J 2023',
+L:'İlk temastan sonra 10 dakika içinde 12 derivasyonlu EKG. Gerekirse V7–V9 ve V3R–V4R.',
+S:[['0–10 dk','EKG ve sınıflama',["<b>STEMI</b>: primer PKG — tanıdan tel geçişine ≤120 dk ulaşılabiliyorsa. Değilse ≤10 dakikada fibrinolitik (tenekteplaz; ≥75 yaşta yarım doz), ardından 2–24 saatte KAG.","<b>NSTE-AKS</b>: hs-troponin 0/1 sa (veya 0/2 sa) algoritması. <a href='#heart'>HEART skoru</a>"]],
+['İnvaziv zaman','NSTE-AKS',["<b>Acil <2 saat</b>: hemodinamik instabilite/kardiyojenik şok, dirençli ağrı, yaşamı tehdit eden aritmi/arrest, mekanik komplikasyon, akut KY, tekrarlayan dinamik ST değişikliği.","<b>Erken <24 saat</b>: NSTEMI tanısı, dinamik ST/T değişikliği, geçici ST elevasyonu, GRACE >140."]],
+['İlaçlar','Antitrombotik',["Aspirin 150–300 mg PO yükleme (veya 75–250 mg IV), sonra 75–100 mg/gün.","P2Y12: prasugrel 60 mg (PKG planlanan; ≥75 yaş veya <60 kg’da 5 mg idame, inme/TİA öyküsünde kontrendike) veya tikagrelor 180 mg; klopidogrel 600 mg (fibrinoliz/OAK alanlar: 300 mg). NSTE-AKS’de erken invaziv planlanıyorsa rutin ön yükleme önerilmez.","Antikoagülan: PKG’de UFH 70–100 Ü/kg IV; invaziv strateji gecikecekse enoksaparin 1 mg/kg SC 12 saatte bir veya fondaparinuks 2,5 mg/gün."]],
+['Destek','Diğer',["O₂ yalnız SpO₂ <%90. Nitrat (hipotansiyon, RV infarktı, son 48 sa PDE-5 inhibitörü yoksa); şiddetli ağrıda opioid.","Erken yüksek yoğunluklu statin; KY/şok yoksa β-bloker.","Ekokardiyografi; kanama riski değerlendirmesi."]]]},
+
+{id:'p-af',t:'Hızlı ventrikül yanıtlı AF',c:'kardiyo',tags:'atriyal fibrilasyon hız kontrolü kardiyoversiyon diltiazem metoprolol amiodaron digoksin',ref:'Van Gelder IC, et al. 2024 ESC AF kılavuzu',
+L:'Önce hemodinamik durum: hipotansiyon, iskemi, akut KY veya şok varsa acil senkronize elektriksel kardiyoversiyon.',
+S:[['Stabil','Hız kontrolü',["β-bloker: metoprolol 2,5–5 mg IV 2 dakikada, 5 dk ara, toplam 15 mg; veya esmolol.","Diltiazem 0,25 mg/kg IV 2 dakikada (EF ≤%40’ta kaçın); verapamil 5–10 mg IV.","EF düşük veya hipotansif: digoksin 0,25–0,5 mg IV (24 saatte ≤1 mg) ve/veya amiodaron 300 mg IV 1 saatte.","Başlangıç hedefi: kalp hızı <110/dk."]],
+['Ritim','Kardiyoversiyon kararı',["AF süresi <24 saat: erken kardiyoversiyon düşünülebilir.","≥24 saat veya belirsiz: ≥3 hafta terapötik OAK ya da TEE ile trombüs dışlama.","Kardiyoversiyon sonrası ≥4 hafta OAK (sonra <a href='#cha2ds2va'>CHA₂DS₂-VA</a>’ya göre).","Farmakolojik: yapısal kalp hastalığında amiodaron; yapısal hastalık yoksa flekainid/propafenon."]],
+['Neden','Tetikleyiciler',["Sepsis, hipovolemi, hipertiroidi (TSH), elektrolit bozukluğu (K, Mg), alkol, PE, perioperatif dönem.","Ön uyarılma (WPW) + AF: AV nod blokerlerinden kaçın; prokainamid/ibutilid veya elektriksel kardiyoversiyon."]]]},
+
+{id:'p-ht',t:'Hipertansif acil durumlar',c:'kardiyo',tags:'hipertansif kriz acil aciliyet labetalol nikardipin urapidil nitrogliserin esmolol aort diseksiyonu',ref:'2024 ESC hipertansiyon kılavuzu · van den Born BJH, et al. ESC hipertansif aciller, Eur Heart J CV Pharmacother 2019 · AHA ICH 2022',
+L:'Acil: ciddi KB yüksekliği + akut hedef organ hasarı. Hedef organ hasarı yoksa “kontrolsüz HT” — oral tedavi, saatler–günler içinde düşürme.',
+S:[['Genel','Hedefler',["İlk 1 saatte OAB’de ≤%25 düşüş; sonraki 2–6 saatte ≤160/100; 24–48 saatte normale.","Aort diseksiyonu: ilk saatte SKB <120, nabız <60 (önce β-blokaj: esmolol/labetalol; sonra vazodilatör).","Akut pulmoner ödem / AKS: SKB <140 (nitrogliserin ± loop diüretik).","İskemik inme: tromboliz planı varsa <185/110 (sonra 24 sa <180/105); tedavi yoksa ve >220/120 ise ilk 24 saatte %15 düşür.","İntraserebral kanama: SKB 150–220 ise hedef ~140 (130–150), <130’dan kaçın.","Ağır preeklampsi/eklampsi: SKB <160, DKB <105 + MgSO₄."]],
+['İlaçlar','IV seçenekler',["Labetalol 20 mg IV bolus, 10 dk ara 40–80 mg (≤300 mg) veya 0,5–2 mg/dk.","Nikardipin 5 mg/sa, 5–15 dakikada bir 2,5 mg/sa artır (max 15).","Urapidil 12,5–25 mg IV bolus, 5–40 mg/sa infüzyon.","Esmolol 0,5–1 mg/kg bolus, 50–300 mcg/kg/dk.","Nitrogliserin 5–200 mcg/dk; nitroprussid 0,3–10 mcg/kg/dk (kısa süreli). <a href='#infuzyon'>İnfüzyon hesabı</a>"]]]},
+
+{id:'p-aky',t:'Akut kalp yetmezliği',c:'kardiyo',tags:'dekompanse kalp yetmezliği pulmoner ödem furosemid diüretik direnci asetazolamid nitrat inotrop',ref:'McDonagh TA, et al. 2021 ESC KY kılavuzu ve 2023 odaklı güncelleme · Mullens W, et al. HFA diüretik bildirisi 2019 · ADVOR, NEJM 2022',
+L:'Konjesyon (ıslak/kuru) ve perfüzyon (sıcak/soğuk) profilini belirleyin; tetikleyiciyi arayın (AKS, aritmi, enfeksiyon, HT, ilaç/diyet uyumsuzluğu).',
+S:[['0–2 saat','Dekonjesyon',["IV furosemid: diüretik naifte 20–40 mg; kronik kullananda oral dozun 1–2 katı IV.","O₂ yalnız SpO₂ <%90; solunum sıkıntısında NIV (CPAP/BiPAP).","SKB >110: IV nitrat (nitrogliserin 10–20 mcg/dk başla, 200’e kadar)."]],
+['2–6 saat','Yanıtı ölç',["2. saatte spot idrar Na⁺ <50–70 mmol/L veya 6. saatte idrar <100–150 mL/sa → <b>furosemid dozunu ikiye katla</b>.","Yetersizse kombinasyon: tiyazid (HCTZ/metolazon) veya asetazolamid 500 mg IV/gün (ADVOR). K⁺ ve Mg²⁺ izle."]],
+['Şok','Hipoperfüzyon',["Soğuk-ıslak: inotrop (dobutamin 2,5–20 mcg/kg/dk); hipotansiyonda noradrenalin. Mekanik dolaşım desteği için merkez değerlendirmesi.","Sağ kalp/PE, tamponad ve mekanik komplikasyonları ekokardiyografi ile dışla."]],
+['Taburculuk','Kılavuz tedavisi',["Konjesyon gidermeden taburcu etme. GDMT’yi (ARNİ/ACEi, β-bloker, MRA, SGLT2i) yatışta başlat/titre et (STRONG-HF).","1–2 hafta içinde kontrol; günlük tartı eğitimi."]]]},
+
+{id:'p-hiperk',t:'Hiperkalemi',c:'nefro',tags:'potasyum yüksek kalsiyum glukonat insülin glukoz salbutamol sodyum zirkonyum siklosilikat diyaliz',ref:'UK Kidney Association, Treatment of Acute Hyperkalaemia in Adults 2023 · KDIGO 2020 Controversies',
+L:'Hafif 5,5–5,9 · orta 6,0–6,4 · ağır ≥6,5 mmol/L. Psödohiperkalemiyi (hemoliz, trombositoz, lökositoz) dışla; EKG çek, monitöre al.',
+S:[['0–5 dk','Membran stabilizasyonu',["EKG değişikliği varsa: <b>%10 kalsiyum glukonat 30 mL IV</b> 10 dakikada (veya %10 CaCl₂ 10 mL santral).","5–10 dk sonra EKG düzelmezse tekrarla. Digoksin toksisitesinde dikkat (yavaş infüzyon)."]],
+['5–30 dk','Hücre içine kaydır',["<b>10 Ü regüler insülin + 25 g glukoz</b> (%10 dekstroz 250 mL veya %50 dekstroz 50 mL) 15 dakikada.","Tedavi öncesi glukoz <126 mg/dL ise ardından %10 dekstroz 50 mL/sa × 5 saat; 6 saat boyunca saatlik glukoz.","Salbutamol 10–20 mg nebül (insüline ek; tek başına değil).","Metabolik asidozda (HCO₃⁻ <22) sodyum bikarbonat değerlendir."]],
+['1–6 saat','Vücuttan uzaklaştır',["Sodyum zirkonyum siklosilikat 10 g × 3/gün (≤72 sa) veya patiromer.","Euvolemik/hipervolemik ve idrarı olan hastada loop diüretik.","Dirençli, oligürik veya ağır böbrek yetmezliğinde <b>hemodiyaliz</b>."]],
+['İzlem','Tekrar ve önleme',["K⁺: 1, 2, 4, 6 ve 24. saatlerde.","Nedenleri gözden geçir: ACEi/ARB/ARNİ, MRA, TMP-SMX, NSAİİ, heparin, kalsinörin inhibitörleri, potasyumlu sıvı/diyet."]]]},
+
+{id:'p-hipona',t:'Hiponatremi',c:'nefro',tags:'sodyum düşük siadh %3 nacl hipertonik ozmotik demiyelinizasyon tolvaptan üre',ref:'Spasovski G, et al. ESE/ESICM/ERA kılavuzu 2014 · Verbalis JG, et al. Am J Med 2013',
+L:'Önce hipotonik hiponatremiyi doğrula (serum ozmolalitesi <275 mOsm/kg; glukoz düzeltmesi). Belirti şiddeti tedavinin aciliyetini belirler. <a href=\'#sodyum\'>Düzeltme hesabı</a>',
+S:[['Ağır semptom','Kusma, nöbet, GKS ≤8, kardiyorespiratuvar distres',["<b>%3 NaCl 150 mL 20 dakikada</b> (veya 2 mL/kg); 20 dk sonra Na⁺ ölç.","Na⁺ 5 mmol/L artana kadar 2 kez daha tekrarla; sonra nedene yönelik tedavi."]],
+['Orta semptom','Bulantı, konfüzyon, baş ağrısı',["%3 NaCl 150 mL tek bolus; 24 saatte ~5 mmol/L artış hedefle.","Akut (<48 sa) ve semptomatik ise daha agresif davranılabilir."]],
+['Sınırlar','Aşırı düzeltmeden kaçın',["İlk 24 saatte ≤10 mmol/L, sonraki her 24 saatte ≤8 mmol/L.","Yüksek ODS riski (Na⁺ ≤105, hipokalemi, alkolizm, malnütrisyon, ileri karaciğer hastalığı): ≤8 mmol/L/24 sa.","Aşırı düzelmede: %5 dekstroz 10 mL/kg 1 saatte + desmopressin 2 mcg IV; Na⁺ saatlik.","Hipovolemi düzeldiğinde, kortizol replasmanında veya tiyazid kesildiğinde aquaresis ile Na⁺ hızla yükselir — saatlik idrar takibi."]],
+['Tanı','Etiyoloji',["İdrar ozm ≤100 mOsm/kg → aşırı su alımı, düşük solüt (bira potomanisi).","İdrar ozm >100 ve idrar Na⁺ ≤30 → düşük efektif arteriyel hacim (hipovolemi, KY, siroz).","İdrar Na⁺ >30 → diüretik, SIADH, adrenal yetmezlik, hipotiroidi, serebral/renal tuz kaybı."]],
+['Kronik','SIADH',["Sıvı kısıtlaması (<800–1000 mL/gün); oral üre 15–60 g/gün; loop diüretik + tuz.","Tolvaptan seçilmiş hastada (düşük dozla başla, karaciğer hastalığında kullanma, ilk 24 saatte sıvı kısıtlaması yok)."]]]},
+
+{id:'p-hipok',t:'Hipokalemi ve hipomagnezemi',c:'nefro',tags:'potasyum düşük kcl replasman magnezyum mgso4 torsades',ref:'Kardalas E, et al. Endocr Connect 2018 · UpToDate/ulusal kurum protokolleri · AHA ACLS (torsades)',
+L:'Hafif 3,0–3,4 · orta 2,5–2,9 · ağır <2,5 mmol/L. EKG değişikliği, kas güçsüzlüğü, aritmi veya digoksin kullanımında IV tedavi.',
+S:[['Potasyum','Replasman',["Toplam açık kabaca: serum K⁺’daki her 1 mmol/L düşüş ≈ 200–400 mmol (dağılım bozukluğu yoksa).","Oral tercih: KCl 40–100 mmol/gün, bölünmüş dozlar.","IV periferik ≤10 mmol/sa (sıvı konsantrasyonu ≤40 mmol/L); santral + kardiyak monitörde ≤20 mmol/sa.","Dekstrozlu sıvıda verme (insülin salınımı K⁺’u düşürür); 0,9% NaCl içinde ver."]],
+['Magnezyum','Önce düzelt',["Dirençli hipokalemide Mg²⁺’u düzeltmeden K⁺ düzelmez.","Semptomatik veya <1,2 mg/dL: MgSO₄ 1–2 g IV 15–60 dakikada, sonra 4–8 g/24 sa (böbrek yetmezliğinde azalt).","<b>Torsades de pointes:</b> MgSO₄ 2 g IV 1–2 dakikada (nabızsız) veya 15 dakikada."]],
+['Neden','Ayırıcı tanı',["Spot idrar K⁺/kreatinin >13 mmol/g → renal kayıp (diüretik, kusma + alkaloz, hiperaldosteronizm, Bartter/Gitelman, RTA).","Düşük idrar K⁺ → GİS kaybı, yetersiz alım, hücre içine geçiş (insülin, β-agonist, alkaloz, refeeding)."]]]},
+
+{id:'p-ugib',t:'Non-variseal üst GİS kanama',c:'gastro',tags:'peptik ülser kanama ppi endoskopi forrest eritromisin transfüzyon gbs',ref:'Gralnek IM, et al. ESGE kılavuzu güncellemesi, Endoscopy 2021 · Laine L, et al. ACG 2021',
+L:'Hemodinamik değerlendirme (şok indeksi = nabız/SKB >1 yüksek risk), iki geniş damar yolu, kristaloid resüsitasyon. <a href=\'#gbs\'>Glasgow-Blatchford</a> ≤1 ise ayaktan yönetim uygun.',
+S:[['Başvuru','Resüsitasyon',["Restriktif transfüzyon: Hb ≤7 g/dL → hedef 7–9 g/dL; kardiyovasküler hastalıkta Hb ≤8 → hedef ≥10 g/dL.","VKA: kes; hemodinamik instabilitede IV vitamin K + <b>4F-PCC</b> (TDP yerine). DOAK: kes; yaşamı tehdit eden kanamada idarusizumab (dabigatran) veya andeksanet/PCC.","Primer profilaksi aspirini kes; sekonder profilaksi aspirinine devam et veya 3–5 gün içinde yeniden başla. Çift antiplatelette kardiyolojiyle karar."]],
+['Endoskopi öncesi','Hazırlık',["Yüksek doz PPİ: 80 mg IV bolus → 40 mg IV 2×/gün (veya 8 mg/sa infüzyon); endoskopiyi geciktirmesin.","Eritromisin 250 mg IV, endoskopiden 30–120 dk önce (QTc uzunluğunda kaçın).","Traneksamik asit önerilmez (HALT-IT)."]],
+['≤24 saat','Endoskopi',["Resüsitasyon sonrası ≤24 saatte; <12 saat rutin önerilmez (instabilite sürüyorsa daha erken).","Forrest Ia, Ib, IIa: endoskopik hemostaz (adrenalin + termal/klip). IIb: pıhtıyı kaldırıp alttaki lezyonu tedavi etmeyi düşün. IIc, III: hemostaz gerekmez."]],
+['Sonrası','Yeniden kanamayı önle',["Endoskopik hemostaz sonrası yüksek doz PPİ 72 saat (sürekli veya ≥2×/gün bolus), sonra 2×/gün oral PPİ 14 gün, sonra günlük.","H. pylori test ve eradikasyon (akut dönemde negatifse tekrar test).","Yeniden kanama: ikinci endoskopi (gerekirse OTSC); başarısızlıkta transkateter arteriyel embolizasyon, sonra cerrahi."]]]},
+
+{id:'p-varis',t:'Akut varis kanaması',c:'gastro',tags:'özofagus varisi terlipressin somatostatin oktreotid band ligasyonu erken tips seftriakson baveno',ref:'de Franchis R, et al. Baveno VII, J Hepatol 2022 · EASL dekompanse siroz kılavuzu 2018',
+L:'Sirozlu hastada üst GİS kanamada varis kanaması kabul edilip tedavi şüphe anında başlar.',
+S:[['İlk saat','Endoskopiden önce',["Vazoaktif ajan, 2–5 gün: <b>terlipressin 2 mg IV 4 saatte bir</b> (kanama durunca 1 mg 4 saatte bir) veya somatostatin 250 mcg bolus + 250–500 mcg/sa veya oktreotid 50 mcg bolus + 50 mcg/sa. <a href='#infuzyon'>İnfüzyon hesabı</a>","<b>Antibiyotik profilaksisi:</b> seftriakson 1 g/gün, en fazla 7 gün.","Restriktif transfüzyon: Hb eşiği 7 g/dL, hedef 7–8 g/dL; aşırı volümden kaçın.","INR ve trombosit sayısı kanama riskini yansıtmaz: TDP ile INR düzeltmesi önerilmez.","Bilinç bozukluğu/aktif hematemezde endoskopi öncesi entübasyon. Eritromisin 250 mg IV.","Hepatik ensefalopati önlemi: laktuloz."]],
+['≤12 saat','Endoskopi',["Özofagus varisi: <b>endoskopik band ligasyonu</b>. GOV2/IGV1 gastrik varis: siyanoakrilat.","<b>Erken (pre-emptif) TIPS ≤72 saat</b> (ideal <24 saat): Child-Pugh C 10–13 veya Child B 8–9 + endoskopide aktif kanama. <a href='#child-pugh'>Child-Pugh</a>"]],
+['Kurtarma','Kontrol edilemeyen kanama',["Balon tamponadı (≤24 saat köprü) veya kendiliğinden genişleyen metal stent → kurtarma TIPS.","5 günde ikinci kez anlamlı kanama = tedavi başarısızlığı."]],
+['Sonra','Sekonder profilaksi',["Non-selektif β-bloker (karvedilol 6,25–12,5 mg/gün veya propranolol) + EBL (varisler eradike olana dek 2–4 haftada bir).","TIPS yapılanlarda ek profilaksi gerekmez; transplant değerlendirmesi."]]]},
+
+{id:'p-he',t:'Hepatik ensefalopati',c:'gastro',tags:'laktuloz rifaksimin amonyak west haven siroz bilinç',ref:'EASL HE kılavuzu, J Hepatol 2022 · AASLD/EASL 2014',
+L:'West Haven: evre 1 dikkat/uyku bozukluğu, 2 letarji–asteriksis–dezoryantasyon, 3 somnolans–stupor, 4 koma. Yüksek amonyak tanı koydurmaz; normal amonyak HE tanısını sorgulatır.',
+S:[['Hemen','Çöktürücüyü bul',["Enfeksiyon (SBP için parasentez), GİS kanama, diüretik/elektrolit (hipokalemi, hiponatremi), dehidratasyon, AKI, sedatif/opioid, kabızlık, TIPS.","Hipoglisemi, Wernicke, intrakraniyal olay, alkol yoksunluğu ayırıcı tanıda."]],
+['Tedavi','Laktuloz',["<b>Laktuloz 25 mL 1–2 saatte bir</b>, ≥2 yumuşak dışkılama olana dek; sonra günde 2–3 yumuşak dışkı olacak şekilde titre.","Oral alamıyorsa NG veya lavman (300 mL laktuloz + 700 mL su).","Alternatif: PEG 4 L (24 saatte daha hızlı düzelme).","Evre 3–4: hava yolu koruması, YB izlemi."]],
+['Önleme','Rekürrens',["İlk ataktan sonra laktuloz; ikinci ataktan sonra <b>rifaksimin 550 mg 2×/gün</b> eklenir.","Protein kısıtlaması yapma (1,2–1,5 g/kg/gün), gece atıştırması; benzodiazepinden kaçın.","Tekrarlayan/dirençli HE’de transplant değerlendirmesi, büyük spontan şant araştırması."]]]},
+
+{id:'p-sbp',t:'Spontan bakteriyel peritonit',c:'gastro',tags:'sbp asit parasentez pmn seftriakson sefotaksim albümin profilaksi norfloksasin',ref:'EASL dekompanse siroz kılavuzu, J Hepatol 2018 · AASLD asit rehberi 2021',
+L:'Asitli tüm hastaneye yatan sirotiklerde tanısal parasentez. Tanı: asit PMN ≥250/mm³. <a href=\'#saag\'>Asit analizi</a>',
+S:[['Tanı anı','Ampirik antibiyotik',["Toplum kökenli: sefotaksim 2 g 8 saatte bir veya seftriakson 1–2 g/gün.","Nozokomiyal/sağlık bakımı ilişkili veya yakın antibiyotik/ÇİD riski: piperasilin-tazobaktam veya karbapenem ± glikopeptit (yerel epidemiyolojiye göre).","Kan ve asit kültürü (kan kültür şişesine yatak başı ekim)."]],
+['1. ve 3. gün','Albümin',["<b>Albümin 1,5 g/kg 1. gün</b> (6 saat içinde), <b>1 g/kg 3. gün</b> — HRS-AKI riskini azaltır; özellikle kreatinin >1 mg/dL, BUN >30 mg/dL veya bilirubin >4 mg/dL.","Diüretik ve nefrotoksikleri kes, NSAİİ verme."]],
+['48. saat','Yanıt',["Kontrol parasentez: PMN’de <%25 azalma → tedavi başarısızlığı; antibiyotiği genişlet.","Sekonder peritonit ipuçları: protein >1 g/dL, glukoz <50 mg/dL, LDH > serum ÜSN, polimikrobiyal kültür → BT."]],
+['Sonra','Profilaksi',["Sekonder profilaksi: norfloksasin 400 mg/gün (veya siprofloksasin 500 mg/gün).","Büyük hacimli parasentez >5 L: çekilen her litre için 8 g albümin."]]]},
+
+{id:'p-hrs',t:'HRS-AKI',c:'gastro',tags:'hepatorenal sendrom terlipressin albümin noradrenalin siroz akut böbrek hasarı ica',ref:'Angeli P, et al. ICA 2015 · EASL 2018 · Nadim MK, et al. ADQI/ICA 2024',
+L:'ICA-AKI: 48 saatte kreatinin ≥0,3 mg/dL artış veya 7 günde ≥%50 artış. Evre 1A (<1,5 mg/dL), 1B (≥1,5), 2 (2–3×), 3 (>3× veya RRT).',
+S:[['0–48 saat','İlk yaklaşım',["Diüretik, nefrotoksik (NSAİİ, aminoglikozid, kontrast) ve hipotansiyondaysa β-blokeri kes.","Enfeksiyonu ara ve tedavi et; kanama varsa kan, diğer durumlarda volüm açığını düzelt.","<b>Albümin 1 g/kg/gün (max 100 g) × 2 gün.</b>"]],
+['Yanıtsız','HRS kriterleri karşılanıyorsa',["Şok yok, nefrotoksik yok, proteinüri <500 mg/gün, mikrohematüri yok, böbrek US normal.","<b>Terlipressin + albümin (20–40 g/gün)</b>: 1 mg 4–6 saatte bir bolus veya 2 mg/gün sürekli infüzyon (daha az yan etki); 3. günde kreatinin <%25 düşmüşse dozu 12 mg/gün’e kadar artır.","Alternatif (YB): noradrenalin 0,5–3 mg/sa + albümin."]],
+['Dikkat','Terlipressin güvenliği',["SpO₂ <%90, volüm yüklenmesi, iskemik kalp/periferik damar hastalığında kaçın; ACLF evre 3 veya kreatinin ≥5 mg/dL’de yarar azalır.","Günlük akciğer muayenesi ve SpO₂; abdominal/periferik iskemi bulgularını izle.","Transplant değerlendirmesi; RRT köprü olarak."]]]},
+
+{id:'p-pankreatit',t:'Akut pankreatit',c:'gastro',tags:'pankreatit sıvı ringer laktat beslenme ercp kolesistektomi nekroz atlanta waterfall',ref:'Tenner S, et al. ACG kılavuzu 2024 · de-Madaria E, et al. WATERFALL, NEJM 2022 · IAP/APA 2013',
+L:'Tanı: 3 kriterden 2’si — tipik ağrı, lipaz/amilaz ≥3× ÜSN, görüntüleme. Erken rutin BT gerekmez (tanı şüpheli veya 48–72 saatte kötüleşme). <a href=\'#bisap\'>BISAP</a>',
+S:[['0–24 saat','Sıvı ve analjezi',["Orta düzeyde, hedefe yönelik sıvı — <b>Ringer laktat</b>: hipovolemide 10 mL/kg bolus, sonra 1,5 mL/kg/sa; 3, 12, 24, 48 ve 72. saatlerde volüm durumuna göre ayarla.","Agresif sıvıdan (20 mL/kg bolus + 3 mL/kg/sa) kaçın: sıvı yüklenmesi artar (WATERFALL).","Multimodal analjezi; opioidler güvenli."]],
+['24–72 saat','Beslenme ve izlem',["Tolere ederse 24–72 saat içinde oral (düşük yağlı katı) beslenme; olmazsa enteral (NG/NJ), parenteral değil.","Şiddet: Revize Atlanta (persistan >48 sa organ yetmezliği = ağır); SIRS persistansı ve BUN artışı kötü gidiş."]],
+['Biliyer','ERCP ve kolesistektomi',["Eşlik eden kolanjitte <b>≤24 saat ERCP</b>; kolanjit yoksa rutin acil ERCP yok.","Hafif biliyer pankreatitte aynı yatışta kolesistektomi."]],
+['Komplikasyon','Nekroz',["Profilaktik antibiyotik verme. Enfekte nekroz şüphesi (7–10. günden sonra kötüleşme, BT’de gaz): karbapenem veya kinolon + metronidazol.","Girişim ertelenir (≥4 hafta, duvarlanmış nekroz), basamaklı (step-up) yaklaşım: endoskopik/perkütan drenaj → nekrozektomi."]],
+['Etiyoloji','Araştır',["Batın US (safra taşı), trigliserid (>1000 mg/dL), kalsiyum, alkol, ilaç öyküsü.","İlk atak, >40 yaş, idiyopatik → pankreas neoplazisi için görüntüleme (EUS/MRCP)."]]]},
+
+{id:'p-dka',t:'DKA ve HHS',c:'endo',tags:'diyabetik ketoasidoz hiperozmolar insülin infüzyonu potasyum sıvı keton sglt2 öglisemik',ref:'Umpierrez GE, et al. ADA/EASD/JBDS/AACE/DTS hiperglisemik kriz uzlaşı raporu, Diabetes Care 2024',
+L:'DKA: glukoz ≥200 mg/dL (veya bilinen DM) + β-hidroksibütirat ≥3,0 mmol/L (veya idrar ketonu ≥2+) + pH <7,3 ve/veya HCO₃⁻ <18. HHS: glukoz ≥600, efektif ozmolalite >300, pH ≥7,3, HCO₃⁻ ≥15, belirgin ketoz yok.',
+S:[['0–1 saat','Sıvı',["0,9% NaCl veya dengeli kristaloid <b>1–1,5 L (15–20 mL/kg) ilk saat</b>, sonra 250–500 mL/sa; volüm ve düzeltilmiş Na⁺’a göre.","Glukoz <250 mg/dL → sıvıya %5–10 dekstroz ekle (insülini kesme)."]],
+['K⁺ önce','Potasyum',["K⁺ <3,5: <b>insülini başlatma</b>, 10–20 mmol/sa K⁺ ile düzelt.","K⁺ 3,5–5,0: her litre sıvıya 20–30 mmol K⁺ (hedef 4–5 mmol/L).","K⁺ >5,0: K⁺ verme, 2 saatte bir kontrol."]],
+['İnsülin','IV regüler insülin',["<b>0,1 Ü/kg/sa</b> sürekli infüzyon (isteğe bağlı 0,1 Ü/kg bolus). <a href='#infuzyon'>İnfüzyon hesabı</a>","Glukoz <250 mg/dL → 0,05 Ü/kg/sa; DKA’da glukozu 150–200 (HHS’de 200–300) mg/dL’de tut.","Hafif–orta, komplike olmayan DKA’da SC hızlı etkili analog alternatiftir.","Bikarbonat yalnız pH <7,0; fosfat <1,0 mg/dL veya kardiyak/solunum kas zaafında."]],
+['İzlem','Hedefler',["Glukoz saatlik; elektrolit, venöz pH, keton 2–4 saatte bir.","HHS: ozmolalitede 3–8 mOsm/kg/sa düşüş; serebral ödem riskine karşı hızlı düşüşten kaçın.","SGLT2i kullanımında öglisemik DKA: glukoz normal olsa da keton/pH’ya bak, dekstrozu erken başla."]],
+['Çözülme','Geçiş',["DKA çözüldü: keton <0,6 mmol/L ve pH ≥7,3 veya HCO₃⁻ ≥18. HHS: ozmolalite <300, bilinç düzelmiş, glukoz <250.","IV insülin kesilmeden <b>1–2 saat önce SC bazal insülin</b>; erken bazal (ilk 24 saatte) eklemek rebound’u azaltır. <a href='#insulin'>Bazal-bolus hesabı</a>"]]]},
+
+{id:'p-hipogli',t:'Hipoglisemi',c:'endo',tags:'düşük şeker dekstroz glukagon sülfonilüre oktreotid insülinoma whipple',ref:'ADA Standards of Care 2025, Bölüm 6 · Cryer PE, et al. Endocrine Society 2009',
+L:'Düzey 1: <70 mg/dL · Düzey 2: <54 mg/dL · Düzey 3: dış yardım gerektiren bilinç/fonksiyon bozukluğu.',
+S:[['Hemen','Bilinci açık',["15–20 g hızlı glukoz (tablet, meyve suyu); 15 dk sonra ölç, <70 ise tekrarla; düzelince kompleks karbonhidrat."]],
+['Hemen','Bilinç bozuk / oral alamıyor',["<b>%10 dekstroz 150–200 mL</b> (15–20 g) 15 dakikada veya %20 dekstroz 75–100 mL; %50 dekstroz damar irritandır.","IV yol yoksa: glukagon 1 mg IM/SC veya 3 mg intranazal.","Alkolizm/malnütrisyon: tiamin 100 mg IV, glukozdan önce veya birlikte.","Ardından %10 dekstroz infüzyonu, saatlik glukoz."]],
+['Uzamış','Sülfonilüre ve özel durumlar',["Sülfonilüreye bağlı: en az 24 saat gözlem; tekrarlıyorsa <b>oktreotid 50–100 mcg SC 6–8 saatte bir</b>.","Böbrek/karaciğer yetmezliği, sepsis, adrenal yetmezlik, malnütrisyon araştır."]],
+['Diyabetsiz','Tanısal yaklaşım',["Whipple triadı. Hipoglisemi anında: glukoz, insülin, C-peptid, proinsülin, β-hidroksibütirat, sülfonilüre taraması, kortizol.","Yüksek insülin + C-peptid → insülinoma/sülfonilüre; yüksek insülin + düşük C-peptid → eksojen insülin."]]]},
+
+{id:'p-adrenal',t:'Adrenal kriz',c:'endo',tags:'adrenal yetmezlik hidrokortizon addison kortizol stres dozu şok',ref:'Bornstein SR, et al. Endocrine Society kılavuzu 2016 · Rushworth RL, et al. NEJM 2019',
+L:'Şüphe: açıklanamayan hipotansiyon/şok, bulantı-kusma, karın ağrısı, hiponatremi, hiperkalemi, hipoglisemi; bilinen adrenal yetmezlik veya uzun süreli steroid kullanımı.',
+S:[['Hemen','Tedaviyi geciktirme',["Kortizol + ACTH kanı al (tedaviyi bekletmeden).","<b>Hidrokortizon 100 mg IV bolus</b>, ardından 200 mg/24 sa (sürekli infüzyon veya 50 mg 6 saatte bir).","0,9% NaCl 1 L ilk saatte, sonra klinik yanıta göre; hipoglisemide dekstroz."]],
+['24–72 saat','İdame',["Tetikleyiciyi tedavi et (enfeksiyon, cerrahi, gastroenterit).","Klinik düzelince oral idameye geç (ör. hidrokortizon 15–25 mg/gün bölünmüş); HC >50 mg/gün iken fludrokortizon gerekmez (primer AY’de sonra 0,05–0,1 mg/gün)."]],
+['Önleme','Eğitim',["Hastalık günü kuralları (ateşte doz 2–3 katı), acil enjeksiyon kiti, steroid kartı."]]]},
+
+{id:'p-tiroid',t:'Tiroid fırtınası ve miksödem koması',c:'endo',tags:'tirotoksikoz propiltiyourasil ptu metimazol propranolol lugol levotiroksin hipotiroidi koma burch wartofsky',ref:'Ross DS, et al. ATA hipertiroidi kılavuzu 2016 · Jonklaas J, et al. ATA hipotiroidi kılavuzu 2014',
+L:'Tiroid fırtınası: Burch–Wartofsky ≥45 yüksek olasılık. Miksödem koması: bilinç bozukluğu + hipotermi + hipoventilasyon, hiponatremi.',
+S:[['Fırtına','Tirotoksik kriz',["β-blokaj: propranolol 60–80 mg PO 4 saatte bir (veya esmolol infüzyonu; KY’de dikkat).","Tiyonamid: PTU 500–1000 mg yükleme, sonra 250 mg 4 saatte bir; veya metimazol 60–80 mg/gün.","İyot (tiyonamidden ≥1 saat sonra): SSKI 5 damla 6 saatte bir veya Lugol 10 damla 8 saatte bir.","Hidrokortizon 300 mg IV yükleme, sonra 100 mg 8 saatte bir.","Ateşe parasetamol (salisilat değil), soğutma; tetikleyiciyi tedavi et; yanıtsızlıkta plazmaferez/tiroidektomi."]],
+['Miksödem','Hipotiroid koma',["Önce <b>hidrokortizon 100 mg IV 8 saatte bir</b> (adrenal yetmezlik dışlanana dek).","Levotiroksin IV 200–400 mcg yükleme (yaşlı/kardiyak hastada düşük), sonra 1,6 mcg/kg/gün × 0,75 IV; liyotironin eklenebilir.","Pasif ısıtma, hava yolu/MV, hiponatremi ve hipoglisemi düzeltmesi; enfeksiyon taraması."]]]},
+
+{id:'p-hiperca',t:'Hiperkalsemi',c:'endo',tags:'kalsiyum yüksek zoledronik asit kalsitonin denosumab malignite pth hidrasyon',ref:'El-Hajj Fuleihan G, et al. Endocrine Society malignite hiperkalsemisi kılavuzu 2023 · Walsh J, et al. Endocr Connect 2016',
+L:'Hafif <12 · orta 12–14 · ağır >14 mg/dL (düzeltilmiş). <a href=\'#ca-duz\'>Düzeltilmiş Ca</a>. Ayırım: PTH yüksek/normal → primer HPT; baskılı → PTHrP, 1,25-(OH)₂D, 25-OHD, SPEP + serbest hafif zincir.',
+S:[['0–24 saat','Akut tedavi',["<b>0,9% NaCl 200–300 mL/sa</b>, idrar 100–150 mL/sa hedefle (KY/BY’de dikkat).","Kalsitonin 4 Ü/kg IM/SC 12 saatte bir (hızlı etki, 48 saatte taşifilaksi).","<b>Zoledronik asit 4 mg IV 15 dakikada</b> (KrKl’e göre doz; ağır BY’de kaçın) veya pamidronat 60–90 mg.","Böbrek yetmezliği veya bisfosfonat direnci: denosumab 120 mg SC (hipokalsemi riski)."]],
+['Özel','Nedene göre',["Kalsitriol aracılı (lenfoma, sarkoidoz, granülomatöz): prednizolon 40–60 mg/gün.","Ağır (>18 mg/dL) + nörolojik bulgu veya oligürik BY: hemodiyaliz.","Furosemid yalnız volüm yüklenmesinde ve hacim düzeltildikten sonra."]],
+['İzlem','Kontrol',["Ca, kreatinin, K⁺, Mg²⁺ 12–24 saatte bir; tiyazid, lityum, kalsiyum/D vitamini desteklerini kes."]]]},
+
+{id:'p-transfuzyon',t:'Transfüzyon eşikleri',c:'hem',tags:'eritrosit süspansiyonu trombosit taze donmuş plazma kriyopresipitat fibrinojen masif transfüzyon',ref:'Carson JL, et al. AABB kılavuzu, JAMA 2023 · Metcalf RA, et al. AABB trombosit kılavuzu 2025 · ESGE 2021 · MINT, NEJM 2023',
+L:'Tek ünite ver, klinik ve Hb ile yeniden değerlendir. 1 ünite ES ≈ Hb’de 1 g/dL artış.',
+S:[['Eritrosit','Hb eşikleri',["Hemodinamik stabil yatan hasta: <b>Hb <7 g/dL</b>.","Kardiyak cerrahi <7,5; ortopedik cerrahi ve önceden KV hastalık <8 g/dL.","AKS: Hb <8 g/dL transfüze et; MINT çalışması daha liberal (≤10 g/dL) stratejinin lehine eğilim gösterdi — kişiselleştir.","ÜGİS kanaması: Hb ≤7 → hedef 7–9 (KV hastalıkta ≤8 → ≥10); varis kanamasında hedef 7–8."]],
+['Trombosit','Eşikler',["Profilaktik (hipoproliferatif): <10.000/µL; ateş/sepsis veya kanama riski varsa <20.000.","Santral venöz kateter <10.000; lomber ponksiyon <20.000; majör cerrahi/aktif kanama <50.000; nöroşirürji, MSS veya göz kanaması <100.000.","TTP ve HIT’te yaşamı tehdit eden kanama dışında kaçın; antiplatelet ilişkili ICH’de rutin önerilmez."]],
+['Plazma','TDP ve fibrinojen',["TDP 10–15 mL/kg: aktif kanama + koagülopati veya masif transfüzyon; profilaktik INR düzeltmesi için önerilmez. VKA geri dönüşünde PCC tercih edilir.","Kanamada fibrinojen <1,5 g/L (obstetrikte <2): kriyopresipitat (1 Ü/10 kg) veya fibrinojen konsantresi 3–4 g."]],
+['Masif','Masif kanama',["1:1:1 (ES:TDP:trombosit) oranında; travmada ≤3 saatte traneksamik asit 1 g + 1 g/8 sa.","İyonize Ca >1,1 mmol/L, normotermi, viskoelastik testle yönlendirme."]]]},
+
+{id:'p-reversal',t:'Antikoagülan geri döndürme',c:'hem',tags:'varfarin inr vitamin k pcc idarusizumab andeksanet protamin doak kanama',ref:'Tomaselli GF, et al. ACC ECDP 2020 · Holbrook A, et al. ACCP 2012 · ESC AF kılavuzu 2024',
+L:'Kanamanın ciddiyeti, son doz zamanı, böbrek fonksiyonu ve ilaç düzeyine göre karar. Antikoagülanı kes; lokal hemostaz.',
+S:[['Varfarin','VKA',["Kanama yok, INR 4,5–10: 1–2 doz atla; vitamin K rutin değil. INR >10: atla + vitamin K 2,5–5 mg PO.","Majör/yaşamı tehdit eden kanama: <b>4F-PCC</b> (INR 2–4: 25 Ü/kg; 4–6: 35 Ü/kg; >6: 50 Ü/kg; max 5000 Ü) <b>+ vitamin K 10 mg IV</b> yavaş. PCC yoksa TDP 15 mL/kg."]],
+['DOAK','Dabigatran ve Xa inhibitörleri',["Dabigatran: <b>idarusizumab 5 g IV</b>; yoksa PCC 50 Ü/kg; hemodiyaliz ile uzaklaştırılabilir.","Apiksaban/rivaroksaban/edoksaban: andeksanet alfa (doz ilaç, doz ve son alım zamanına göre) veya <b>4F-PCC 50 Ü/kg</b> (ya da sabit 2000 Ü).","Son 2–4 saatte alındıysa aktif kömür 50 g."]],
+['Heparinler','UFH, DMAH, fondaparinuks',["UFH: protamin 1 mg / son 2–3 saatte verilen 100 Ü heparin, max 50 mg, yavaş IV.","Enoksaparin: son 8 saatte 1 mg protamin / 1 mg enoksaparin; 8–12 saatte 0,5 mg / 1 mg (kısmi nötralizasyon).","Fondaparinuks: spesifik antidot yok; ciddi kanamada aPCC veya rFVIIa düşünülebilir."]],
+['Antiplatelet','Kanamada',["Rutin trombosit transfüzyonu önerilmez (PATCH: ICH’de zararlı); acil nöroşirürji öncesi düşünülebilir.","Üremik kanamada desmopressin 0,3 mcg/kg IV."]]]},
+
+{id:'p-fn',t:'Febril nötropeni',c:'onko',tags:'nötropenik ateş sefepim piperasilin meropenem vankomisin mascc kemoterapi',ref:'Klastersky J, et al. ESMO kılavuzu 2016 · Taplitz RA, et al. ASCO/IDSA 2018 · Freifeld AG, et al. IDSA 2010',
+L:'ANS <500/µL (veya 48 saatte <500’e düşmesi beklenen) + ateş tek ölçüm ≥38,3 °C ya da ≥38,0 °C ≥1 saat. <a href=\'#ans\'>ANS hesabı</a>',
+S:[['≤60 dk','Kültür ve antibiyotik',["Kan kültürü: periferik + her kateter lümeninden; idrar, semptoma göre diğer örnekler; laktat; akciğer grafisi.","<a href='#mascc'>MASCC</a> ile risk sınıflaması.","Yüksek risk: <b>IV antipsödomonal β-laktam ≤60 dakikada</b> — sefepim 2 g 8 saatte bir, piperasilin-tazobaktam 4,5 g 6 saatte bir veya meropenem 1 g 8 saatte bir (sepsis, ESBL kolonizasyonu/öyküsü)."]],
+['Ek','Gram pozitif kapsam',["Vankomisin (veya linezolid/daptomisin) yalnız: hemodinamik instabilite, kateter ilişkili enfeksiyon, deri-yumuşak doku enfeksiyonu, pnömoni, MRSA kolonizasyonu, kültürde Gram pozitif kok. 48–72 saatte kültür negatifse kes."]],
+['Düşük risk','MASCC ≥21',["Oral siprofloksasin 500–750 mg 2×/gün + amoksisilin-klavulanat; uygun koşullarda gözlem sonrası ayaktan."]],
+['72 saat','Ateş sürerse',["Kaynak, dirençli patojen, kateter, C. difficile; uzamış nötropenide invaziv fungal enfeksiyon (galaktomannan, toraks BT) → antifungal.","Stabil ve kaynak bulunmayan hastada ateşsiz ≥48 saat sonrası antibiyotik kesilebilir (ECIL-4)."]]]},
+
+{id:'p-tls',t:'Tümör lizis sendromu',c:'onko',tags:'tls rasburikaz allopürinol ürik asit hiperkalemi hiperfosfatemi cairo bishop',ref:'Cairo MS, Bishop M. BJH 2004 · Jones GL, et al. BCSH 2015 · Howard SC, et al. NEJM 2011',
+L:'Laboratuvar TLS (tedaviden 3 gün önce–7 gün sonra, ≥2): ürik asit ≥8 mg/dL, K⁺ ≥6 mmol/L, fosfor ≥4,5 mg/dL, Ca ≤7 mg/dL. Klinik TLS: + kreatinin ≥1,5× ÜSN, aritmi/ani ölüm veya nöbet.',
+S:[['Önleme','Riske göre',["Yüksek risk (Burkitt, B-ALL, WBC >100.000 AML, LDH >2× ÜSN yaygın DLBCL, venetoklaks başlangıcı vb.): hidrasyon + <b>rasburikaz</b>.","Orta–düşük risk: hidrasyon + allopürinol 300–600 mg/gün (böbrek fonksiyonuna göre), kemoterapiden 1–2 gün önce.","Hidrasyon 2–3 L/m²/gün, idrar ≥80–100 mL/m²/sa; idrar alkalinizasyonu önerilmez."]],
+['Tedavi','Gelişmiş TLS',["Rasburikaz 0,2 mg/kg IV 30 dakikada (çoğunlukla tek doz yeterli; sabit 3–6 mg da kullanılır). <b>G6PD eksikliğinde kontrendike.</b> Ürik asit örneğini buzda taşı.","Hiperkalemi: <a href='#p-hiperk'>protokol</a>. Asemptomatik hipokalsemiye Ca verme (Ca–P çökmesi); yalnız semptomatikse kalsiyum glukonat.","Fosfat bağlayıcı; dirençli hiperkalemi/hiperfosfatemi, volüm yüklenmesi veya oligüride diyaliz."]]]},
+
+{id:'p-mskb',t:'Malign spinal kord basısı',c:'onko',tags:'omurilik basısı metastaz deksametazon mr radyoterapi dekompresyon',ref:'NICE NG234, 2023 · ESMO onkolojik aciller · Patchell RA, et al. Lancet 2005',
+L:'Kanserli hastada yeni veya kötüleşen sırt/boyun ağrısı (özellikle torasik, gece, öksürükle artan) + nörolojik bulgu → acil kabul edilir.',
+S:[['Hemen','İlk adımlar',["<b>Deksametazon 16 mg/gün</b> (ör. 8 mg 2×/gün PO/IV) + PPİ; glukoz izle.","Tüm spinal MR ≤24 saat.","Stabilite belirsizse düz yatış ve log-roll."]],
+['≤24 saat','Kesin tedavi',["Uygun hastada cerrahi dekompresyon ± stabilizasyon, ardından RT (Patchell). Cerrahiye uygun değilse RT (ör. 8 Gy tek fraksiyon veya 20 Gy/5).","Mesane/bağırsak fonksiyonu, VTE profilaksisi, ağrı kontrolü, rehabilitasyon."]]]},
+
+{id:'p-abx',t:'Ampirik antibiyotik rehberi',c:'enf',tags:'pnömoni tkp hap vap üriner enfeksiyon piyelonefrit selülit intraabdominal menenjit c difficile antibiyotik',ref:'Metlay JP, et al. ATS/IDSA TKP 2019 · Kalil AC, et al. IDSA HAP/VAP 2016 · van de Beek D, et al. ESCMID menenjit 2016 · Johnson S, et al. IDSA C. difficile 2021 · Gupta K, et al. IDSA sistit/piyelonefrit',
+L:'Yerel direnç verileri, alerji, böbrek fonksiyonu ve son 90 günlük antibiyotik/yatış öyküsüne göre uyarlayın. Kültürle 48–72 saatte daraltın.',
+S:[['TKP','Toplum kökenli pnömoni',["Ayaktan, ek hastalıksız: amoksisilin 1 g 3×/gün veya doksisiklin 100 mg 2×/gün.","Ayaktan, ek hastalıklı: amoksisilin-klavulanat + makrolid/doksisiklin veya solunum kinolonu.","Yatan, ağır değil: β-laktam (ampisilin-sulbaktam 1,5–3 g 6 saatte bir, seftriakson 1–2 g/gün) + makrolid (azitromisin 500 mg/gün) veya levofloksasin 750 mg/gün.","Ağır: β-laktam + makrolid (veya + kinolon). MRSA/Pseudomonas kapsamı yalnız önceki izolasyon veya son 90 günde yatış + IV antibiyotik ve yerel risk varsa. Süre ≥5 gün, klinik stabiliteye kadar. <a href='#curb65'>CURB-65</a>"]],
+['HAP/VAP','Hastane kökenli',["Antipsödomonal: piperasilin-tazobaktam 4,5 g 6 saatte bir, sefepim 2 g 8 saatte bir veya meropenem 1 g 8 saatte bir.","MRSA riski/prevalansı >%10–20: + vankomisin (AUC yönelimli) veya linezolid 600 mg 2×/gün.","Septik şok/yüksek mortalite riski: iki farklı sınıf antipsödomonal. Süre 7 gün."]],
+['İYE','Üriner sistem',["Komplike olmayan sistit: nitrofurantoin 100 mg 2×/gün × 5 gün veya fosfomisin 3 g tek doz.","Piyelonefrit: seftriakson 1–2 g/gün IV; direnç <%10 ise siprofloksasin 500 mg 2×/gün × 7 gün.","ESBL riski veya sepsis: ertapenem 1 g/gün; septik şokta meropenem."]],
+['Deri','Selülit',["Pürülan olmayan: sefazolin 1–2 g 8 saatte bir veya sefaleksin 500 mg 4×/gün; 5–6 gün.","Pürülan/MRSA riski: drenaj + TMP-SMX veya doksisiklin; ağırda vankomisin. Nekrotizan fasiit şüphesinde acil cerrahi."]],
+['Batın','İntraabdominal',["Toplum kökenli hafif–orta: seftriakson + metronidazol 500 mg 8 saatte bir veya amoksisilin-klavulanat.","Ağır veya nozokomiyal: piperasilin-tazobaktam veya meropenem. Kaynak kontrolü sonrası ~4 gün (STOP-IT)."]],
+['MSS','Bakteriyel menenjit',["<b>Deksametazon 10 mg IV 6 saatte bir × 4 gün</b>, antibiyotikten hemen önce veya birlikte.","Seftriakson 2 g 12 saatte bir + vankomisin (pnömokok direnci yüksek bölge) + ampisilin 2 g 4 saatte bir (>50 yaş, immünsüpresyon, gebelik: Listeria).","BT gerekecekse önce kültür ve antibiyotik — LP’yi bekleme."]],
+['C. diff','Clostridioides difficile',["İlk atak: fidaksomisin 200 mg 2×/gün × 10 gün (tercih) veya oral vankomisin 125 mg 4×/gün × 10 gün.","Fulminan: oral vankomisin 500 mg 4×/gün + IV metronidazol 500 mg 8 saatte bir; ileusta rektal vankomisin; cerrahi konsültasyon."]]]},
+
+{id:'p-gut',t:'Akut gut atağı',c:'romato',tags:'gut kolşisin nsaii prednizolon eklem ürik asit',ref:'FitzGerald JD, et al. ACR gut kılavuzu 2020 · Richette P, et al. EULAR 2016',
+L:'Tedaviye ilk 24 saatte başla; seçim komorbiditeye göre. Şüphede septik artriti dışla: eklem sıvısında Gram boyama, kültür, kristal (iğne şekilli, negatif çift kırıcılık).',
+S:[['İlk 24 saat','Seçenekler',["<b>Kolşisin</b> düşük doz: 1 mg, 1 saat sonra 0,5 mg; ertesi gün 0,5 mg 1–2×/gün. KrKl <30 veya güçlü CYP3A4/P-gp inhibitörü (klaritromisin, siklosporin) ile kaçın.","NSAİİ tam doz (ör. naproksen 500 mg 2×/gün) + PPİ — BY, KY, GİS kanama, antikoagülanda kaçın.","Glukokortikoid: prednizolon 30–35 mg/gün × 3–5 gün; tek eklemde intraartiküler steroid.","Dirençli veya kontrendikasyon: IL-1 inhibitörü (anakinra)."]],
+['Sonra','Ürat düşürme',["Kullanılan ürat düşürücüyü kesme. Endikasyon varsa allopürinol atak sırasında da başlanabilir (profilaksi ile; 100 mg/gün’den, KBH’de 50 mg). Hedef ürik asit <6 mg/dL."]]]},
+
+{id:'p-dha',t:'Dev hücreli arterit şüphesi',c:'romato',tags:'temporal arterit görme kaybı prednizolon metilprednizolon tosilizumab polimiyalji',ref:'Hellmich B, et al. EULAR 2018 · Maz M, et al. ACR/VF 2021',
+L:'≥50 yaş + yeni baş ağrısı, çene kladikasyosu, görme bozukluğu, saçlı deri hassasiyeti, PMR semptomları, yüksek CRP/ESH → hızlı yönlendirme (fast-track).',
+S:[['Hemen','Steroid — tanıyı bekleme',["Görme kaybı yoksa: <b>prednizolon 40–60 mg/gün</b> hemen.","Görme kaybı veya amarozis fugaks: <b>metilprednizolon 500–1000 mg IV × 3 gün</b>, ardından 40–60 mg/gün.","Temporal arter US (halo işareti) veya biyopsi 1–2 hafta içinde (steroid başladıktan sonra da)."]],
+['Sonra','İdame',["Tosilizumab steroid koruyucu olarak (relaps riski yüksekse).","Kemik koruması (Ca, D vitamini, bisfosfonat), glukoz ve KB izlemi; rutin aspirin önerilmez."]]]},
+
+{id:'p-se',t:'Status epileptikus',c:'noro',tags:'nöbet benzodiazepin lorazepam diazepam midazolam levetirasetam valproat fenitoin',ref:'Glauser T, et al. AES kılavuzu, Epilepsy Curr 2016 · Kapur J, et al. ESETT, NEJM 2019',
+L:'≥5 dakika süren nöbet veya arasında bilincin düzelmediği tekrarlayan nöbetler.',
+S:[['0–5 dk','Stabilizasyon',["Hava yolu, O₂, monitör, IV yol, kapiller glukoz; <60 mg/dL ise tiamin 100 mg IV + %50 dekstroz 50 mL.","Elektrolit, Ca, Mg, böbrek/karaciğer, antiepileptik düzeyi, toksikoloji, gebelik testi."]],
+['5–20 dk','Benzodiazepin',["Lorazepam 0,1 mg/kg IV (max 4 mg/doz), bir kez tekrar; veya <b>midazolam 10 mg IM</b> (>40 kg); veya <b>diazepam 0,15–0,2 mg/kg IV</b> (max 10 mg/doz), bir kez tekrar.","Yetersiz doz en sık hatadır."]],
+['20–40 dk','İkinci basamak (birini seç)',["Levetirasetam 60 mg/kg IV (max 4500 mg) 10 dakikada.","Valproat 40 mg/kg IV (max 3000 mg) — gebelik ve karaciğer hastalığında kaçın.","Fosfenitoin 20 mg FE/kg (max 1500) veya fenitoin 20 mg/kg (≤50 mg/dk, kardiyak monitör). ESETT: üçü benzer etkinlikte."]],
+['40+ dk','Dirençli status',["Entübasyon + sürekli EEG; YB.","Midazolam 0,2 mg/kg bolus → 0,05–2 mg/kg/sa; veya propofol 1–2 mg/kg → 20–200 mcg/kg/dk (PRIS riski); ketamin; pentobarbital.","Neden: MSS enfeksiyonu (LP), inme, toksik-metabolik, otoimmün ensefalit, ilaç kesilmesi, eklampsi (MgSO₄)."]]]},
+
+{id:'p-parasetamol',t:'Parasetamol zehirlenmesi',c:'noro',tags:'asetaminofen intoksikasyon n-asetilsistein nac nomogram rumack matthew karaciğer yetmezliği',ref:'Dart RC, et al. JAMA Netw Open 2023 (ABD uzlaşısı) · UK MHRA 2012 · Bateman DN, et al. Lancet 2014 (SNAP)',
+L:'Akut tek alım ve zaman biliniyorsa: 4–24. saatler arasında serum düzeyini nomogramda değerlendir (ABD tedavi çizgisi 4. saatte 150 mg/L; UK 100 mg/L).',
+S:[['Hemen','Karar',["Alım ≤1–2 saat ve havayolu güvendeyse aktif kömür 50 g.","Sonuç 8. saati geçecekse ve alım >150 mg/kg ise NAC’ı beklemeden başlat (8 saat içinde NAC → hepatotoksisite <%5).","Alım zamanı bilinmiyor, kademeli alım veya >24 saat + saptanabilir parasetamol ya da ALT yüksek → NAC."]],
+['NAC','N-asetilsistein IV',["Klasik 21 saat: <b>150 mg/kg 1 saatte → 50 mg/kg 4 saatte → 100 mg/kg 16 saatte</b>.","İki torbalı rejim: 200 mg/kg 4 saatte → 100 mg/kg 16 saatte (daha az anafilaktoid reaksiyon).","Anafilaktoid reaksiyonda infüzyonu durdur, antihistaminik ver, daha yavaş yeniden başla."]],
+['Bitişte','Devam kararı',["INR, ALT, kreatinin, parasetamol: ALT yükseliyorsa, INR >2 veya parasetamol saptanabiliyorsa NAC 100 mg/kg/16 sa ile devam.","King’s College (nakil): resüsitasyon sonrası pH <7,30; veya INR >6,5 + kreatinin >3,4 mg/dL + evre 3–4 HE. Laktat >3,5 mmol/L kötü prognoz. Erken transplant merkezi iletişimi."]]]},
+
+{id:'p-alkol',t:'Alkol yoksunluğu ve Wernicke',c:'noro',tags:'deliryum tremens ciwa diazepam lorazepam tiamin wernicke ensefalopati fenobarbital',ref:'ASAM alkol yoksunluğu yönetimi kılavuzu 2020 · EFNS Wernicke kılavuzu 2010',
+L:'Son içkiden 6–24 saatte başlar; nöbet 12–48 saatte; deliryum tremens 48–96 saatte. Şiddet: CIWA-Ar (≥10 orta, ≥20 ağır).',
+S:[['Hemen','Tiamin önce',["Profilaksi: tiamin 100–250 mg IV/IM/gün × 3–5 gün, glukozdan önce.","Wernicke şüphesi (konfüzyon, ataksi, oftalmopleji — biri yeterli): <b>tiamin 500 mg IV 3×/gün × 2–3 gün</b>, sonra 250 mg/gün.","Mg²⁺, K⁺, fosfat (refeeding), glukoz; sıvı."]],
+['Benzodiazepin','Semptom tetikli',["CIWA ≥8–10: diazepam 10–20 mg PO/IV (veya klordiazepoksit 50–100 mg); her saat yeniden değerlendir.","Karaciğer yetmezliği veya ileri yaş: lorazepam 1–2 mg (veya oksazepam).","Antipsikotikler tek başına kullanılmaz (nöbet eşiğini düşürür)."]],
+['DT','Dirençli yoksunluk',["Yüksek doz benzodiazepin gereksinimi → YB; fenobarbital eklenmesi; deksmedetomidin yalnız adjuvan.","Enfeksiyon, kafa travması, GİS kanama, hepatik ensefalopatiyi dışla."]]]},
+
+{id:'p-pe',t:'Pulmoner emboli',c:'gogus',tags:'pe tromboliz alteplaz antikoagülan doak enoksaparin risk sınıflaması',ref:'Konstantinides SV, et al. 2019 ESC/ERS akut PE kılavuzu',
+L:'Önce hemodinamik durum. Stabil hastada klinik olasılık → D-dimer/BTPA. <a href=\'#wells-pe\'>Wells</a> · <a href=\'#spesi\'>sPESI</a>',
+S:[['Yüksek risk','Hemodinamik instabilite',["Arrest, obstrüktif şok (SKB <90 + hipoperfüzyon) veya persistan hipotansiyon.","UFH 80 Ü/kg bolus + <b>sistemik tromboliz: alteplaz 100 mg 2 saatte</b> (arrestte 0,6 mg/kg 15 dakikada, max 50 mg).","Kontrendikasyon/başarısızlık: cerrahi embolektomi veya kateter yönlendirmeli tedavi."]],
+['Orta risk','sPESI ≥1',["RV disfonksiyonu (EKO/BT) ve troponin ikisi de pozitif → <b>orta–yüksek</b>: parenteral antikoagülan (DMAH), 2–3 gün monitörize izlem; kötüleşirse kurtarıcı tromboliz.","Biri veya hiçbiri pozitif değil → orta–düşük: antikoagülan, servis izlemi."]],
+['Düşük risk','sPESI 0',["Erken taburculuk + DOAK uygun olabilir (Hestia kriterleri)."]],
+['Tedavi','Antikoagülan',["Enoksaparin 1 mg/kg SC 12 saatte bir. Apiksaban 10 mg 2×/gün 7 gün → 5 mg 2×/gün. Rivaroksaban 15 mg 2×/gün 21 gün → 20 mg/gün. Dabigatran/edoksaban ≥5 gün parenteral sonrası.","Kanserde DOAK veya DMAH; antifosfolipid sendromunda VKA.","Süre: majör geçici risk faktörüyle provoke 3 ay; provoke olmayan veya kalıcı risk → uzun süreli değerlendir."]]]},
+
+{id:'p-koah',t:'KOAH alevlenmesi',c:'gogus',tags:'koah atak niv bipap steroid antibiyotik bronkodilatör hiperkapni',ref:'GOLD 2025 raporu · ERS/ATS NIV kılavuzu 2017',
+L:'Şiddet: dispne, RR, nabız, SpO₂, CRP; arter kan gazı. <a href=\'#kan-gazi\'>Kan gazı analizi</a>',
+S:[['İlk saat','Tedavi',["Kontrollü O₂: <b>hedef SpO₂ %88–92</b>; 30–60 dakikada kan gazı tekrarı.","Kısa etkili bronkodilatör: salbutamol 2,5–5 mg ± ipratropium 0,5 mg nebül, 4–6 saatte bir.","Prednizolon 40 mg/gün × 5 gün (eozinofil ≥300/µL’de yarar daha belirgin)."]],
+['Antibiyotik','Endikasyon',["Pürülan balgam + (dispne veya balgam hacminde artış) ya da mekanik ventilasyon: 5–7 gün amoksisilin-klavulanat, makrolid veya doksisiklin; Pseudomonas riskinde levofloksasin 750 mg veya siprofloksasin."]],
+['Ventilasyon','NIV ve İMV',["<b>NIV</b>: pH ≤7,35 ve PaCO₂ ≥45 mmHg veya ağır dispne/yorgunluk.","İnvaziv MV: NIV başarısızlığı, arrest, bilinç bozukluğu, masif aspirasyon, hemodinamik instabilite."]],
+['Taburculuk','Önleme',["İnhaler tekniği, LAMA/LABA ± ICS optimizasyonu, pulmoner rehabilitasyon, aşılar, sigara bırakma; 1–4 hafta içinde kontrol."]]]},
+
+{id:'p-astim',t:'Akut astım atağı',c:'gogus',tags:'astım atak salbutamol ipratropium magnezyum steroid pef',ref:'GINA 2024 raporu · BTS/SIGN 2019',
+L:'Ağır: cümle kuramaz, ajitasyon, RR >30, nabız >120, SpO₂ <%90, PEF ≤%50. Hayatı tehdit: sessiz akciğer, konfüzyon, bradikardi, PaCO₂ normal/yüksek.',
+S:[['İlk saat','Tedavi',["Salbutamol 4–10 puf (pMDI + spacer) 20 dakikada bir veya nebül 2,5–5 mg; ağır atakta ipratropium ekle.","O₂: hedef SpO₂ %93–95.","Prednizolon 40–50 mg/gün × 5–7 gün (veya IV metilprednizolon)."]],
+['Yanıtsız','Ek tedavi',["<b>MgSO₄ 2 g IV 20 dakikada</b>.","YB: yanıtsızlık, bilinç bozukluğu, PaCO₂ yükselmesi, yorulma; entübasyonda deneyimli ekip."]],
+['Taburculuk','Kontrol',["İnhale steroid içeren kontrol tedavisini başlat/artır; yalnız SABA ile taburcu etme. Yazılı eylem planı, 2–7 gün içinde kontrol."]]]}
+];
+
+/* ---------- state ---------- */
+const ALL=[...CALC.map(x=>({...x,k:'c'})),...PROTO.map(x=>({...x,k:'p'}))];
+const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
+for(const x of ALL)x._s=fold(x.t+' '+x.tags+' '+CN[x.c]);
+let cat=LS.get('dc:cat','all'),q='',cur=null;const fav=new Set(LS.get('dc:fav',[]));
+const list=$('#list'),panel=$('#panel'),chips=$('#chips');
+
+function filtered(){const terms=fold(q).split(/\s+/).filter(Boolean);return ALL.filter(x=>(cat=='all'||(cat=='fav'?fav.has(x.id):x.c==cat))&&terms.every(t=>x._s.includes(t)))}
+function renderChips(){chips.innerHTML=[['all','Tümü'],['fav','Favoriler']].concat(CATS).map(([k,l])=>`<button type="button" class="chip${cat==k?' on':''}" data-c="${k}">${l}</button>`).join('')}
+function renderList(){const r=filtered();$('#cnt').textContent=r.length+' araç';
+ if(!r.length){list.innerHTML=`<div class="empty">${cat=='fav'&&!q?'Henüz favori yok. Bir aracı açıp “Favorilere ekle”ye dokunun.':'Sonuç yok. Başka bir terim deneyin.'}</div>`+note();return}
+ const by=CATS.map(([k,l])=>[l,r.filter(x=>x.c==k)]).filter(g=>g[1].length);
+ list.innerHTML=by.map(([l,a])=>`<div class="grp">${l}</div>`+a.map(x=>`<a class="it${cur&&cur.id==x.id?' on':''}" href="#${x.id}"><span class="tt">${x.t}</span>${fav.has(x.id)?'<span class="st" aria-label="favori">★</span>':''}<span class="ty${x.k=='p'?' p':''}">${x.k=='p'?'Protokol':'Hesap'}</span></a>`).join('')).join('')+note()}
+const note=()=>`<p class="note">Klinik karar desteği içindir; doz ve kararları güncel kılavuz, ürün bilgisi, kurum protokolü ve hastanın özellikleriyle doğrulayın. Kaynaklar her aracın altında. Girilen değerler yalnız bu cihazda saklanır.${navigator.serviceWorker&&navigator.serviceWorker.controller?'<span class="off">✓ Çevrimdışı kullanıma hazır · v1</span>':''}</p>`;
+
+function head(T){return `<a class="back" href="#">← Tüm araçlar</a><div class="hd"><div><h1>${T.t}</h1><div class="meta">${CN[T.c]} · ${T.k=='p'?'Protokol':'Hesaplayıcı'}</div></div><button type="button" class="fav${fav.has(T.id)?' on':''}" id="fv">${fav.has(T.id)?'★ Favoride':'☆ Favorilere ekle'}</button></div>`}
+
+function fieldHTML(T,f){
+ if(f.t=='n')return `<label class="f"><span>${f.l}</span><span class="in"><input id="i-${f.id}" type="number" inputmode="decimal" step="${f.st||'any'}"><em id="u-${f.id}">${typeof f.u=='function'?'':f.u||''}</em></span></label>`;
+ if(f.t=='s')return `<label class="f s"><span>${f.l}</span><select id="i-${f.id}">${f.o.map((o,i)=>`<option value="${i}">${o[0]}</option>`).join('')}</select></label>`;
+ return `<label class="ck"><input type="checkbox" id="i-${f.id}"><span>${f.l}</span>${T.pts&&!f.x?`<b>+${String(f.p).replace('.',',')}</b>`:''}</label>`}
+
+function setRaw(f,r){const el=$('#i-'+f.id);if(!el)return;if(f.t=='b')el.checked=!!r;else el.value=r}
+function getRaw(f){const el=$('#i-'+f.id);return f.t=='b'?el.checked:el.value}
+function readV(T){const v={};let S=0;for(const f of T.F){const el=$('#i-'+f.id);let x;if(f.t=='n')x=el.value===''?NaN:parseFloat(String(el.value).replace(',','.'));else if(f.t=='s')x=f.o[+el.value]?f.o[+el.value][1]:f.o[0][1];else x=el.checked?f.p:0;v[f.id]=x;if(f.t!='n'&&!f.x&&typeof x=='number')S+=x}return[v,S]}
+
+function renderCalc(T){
+ panel.innerHTML=head(T)+`<div class="calc"><form class="fields" id="fm" autocomplete="off">${T.F.map(f=>fieldHTML(T,f)).join('')}<div class="fa"><button type="button" id="rst">Örnek değerlere dön</button><button type="button" id="clr">Temizle</button></div></form><div class="out"><section class="res none" id="res" aria-live="polite"></section><section class="det" id="det"></section></div></div><div class="mini" id="mini"></div><p class="ref">Kaynak: ${T.ref}<br>Açılışta örnek değerler gösterilir; kendi hastanızın değerleriyle değiştirin.</p>`;
+ const st=LS.get('dc:v:'+T.id,null);
+ for(const f of T.F)setRaw(f,st&&st[f.id]!==undefined?st[f.id]:f.d);
+ const fm=$('#fm');
+ const up=e=>{if(e&&T.on&&e.target&&e.target.id)T.on(e.target.id.slice(2),(id,val)=>setRaw(T.F.find(f=>f.id==id),val));compute(T)};
+ fm.addEventListener('input',up);fm.addEventListener('change',up);fm.addEventListener('submit',e=>e.preventDefault());
+ $('#rst').onclick=()=>{for(const f of T.F)setRaw(f,f.d);compute(T)};
+ $('#clr').onclick=()=>{for(const f of T.F)if(f.t=='n')setRaw(f,'');else if(f.t=='b')setRaw(f,false);compute(T)};
+ compute(T)}
+
+function compute(T){const[v,S]=readV(T);const raw={};for(const f of T.F)raw[f.id]=getRaw(f);LS.set('dc:v:'+T.id,raw);
+ for(const f of T.F)if(typeof f.u=='function'){const e=$('#u-'+f.id);if(e)e.textContent=f.u(v)}
+ let R;try{R=T.f(v,S)}catch(e){R=NEED}
+ const lv=R.lv||'none',res=$('#res');res.className='res '+lv;
+ res.innerHTML=`<div class="rv"><span class="big">${R.v}</span><span class="un">${R.u||''}</span></div><div class="rh">${R.h}</div>${R.p!=null&&Number.isFinite(R.p)?`<div class="meter" aria-hidden="true"><i style="left:${(R.p*100).toFixed(1)}%"></i></div>`:''}${R.rows?`<table class="rows">${R.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`:''}<button type="button" class="cp" id="cp">Notlara kopyala</button>`;
+ $('#det').innerHTML=R.d||'';
+ const mi=$('#mini');mi.className='mini on '+lv;mi.innerHTML=`<b>${R.v}</b><span>${R.u?R.u+' · ':''}${R.h}</span>`;
+ $('#cp').onclick=e=>{const tx=s=>{const d=document.createElement('div');d.innerHTML=String(s);return d.textContent};
+  const inp=T.F.map(f=>{const x=$('#i-'+f.id);const val=f.t=='s'?f.o[+x.value][0]:f.t=='b'?(x.checked?'var':''):x.value;if(!val)return'';const u=typeof f.u=='function'?f.u(v):f.u||'';return tx(f.l)+': '+val+(f.t=='n'&&u?' '+u:'')}).filter(Boolean).join('; ');
+  const t=`${T.t}: ${tx(R.v)} ${tx(R.u||'')} — ${tx(R.h)}`+(R.rows?'\n'+R.rows.map(r=>tx(r[0])+': '+tx(r[1])).join('; '):'')+'\nGirdiler: '+inp;copyTxt(t,e.currentTarget)}}
+
+function copyTxt(t,btn){const ok=()=>{btn.textContent='Kopyalandı';setTimeout(()=>{btn.textContent='Notlara kopyala'},1600)};
+ const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){btn.textContent='Kopyalanamadı'}a.remove()};
+ try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+
+function renderProto(T){
+ panel.innerHTML=head(T)+(T.L?`<p class="lead">${T.L}</p>`:'')+`<div class="route">${T.S.map(([ph,ti,it])=>`<div class="stp"><div class="pt">${ph}</div><div class="pc">${ti?`<h3>${ti}</h3>`:''}<ul>${it.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}</div><p class="ref">Kaynak: ${T.ref}</p>`}
+
+function home(){const f=[...fav].map(id=>byId[id]).filter(Boolean);const pick=['kan-gazi','sodyum','meld','infuzyon','p-sepsis','p-hiperk','p-dka','p-ugib'].map(id=>byId[id]);
+ return `<div class="home"><h2>Bir araç seçin</h2><p class="meta">${CALC.length} hesaplayıcı ve ${PROTO.length} protokol. Arama kutusuna “/” ile ulaşabilirsiniz.</p>${f.length?`<h2 style="margin-top:22px">Favoriler</h2><div class="qg">${f.map(x=>`<a href="#${x.id}">${x.t}</a>`).join('')}</div>`:''}<h2 style="margin-top:22px">Sık kullanılanlar</h2><div class="qg">${pick.map(x=>`<a href="#${x.id}">${x.t}</a>`).join('')}</div></div>`}
+
+function show(id){const T=byId[id];
+ if(!T){cur=null;document.body.classList.remove('open');panel.innerHTML=home();renderList();return}
+ cur=T;document.body.classList.add('open');T.k=='c'?renderCalc(T):renderProto(T);
+ $('#fv').onclick=()=>{fav.has(T.id)?fav.delete(T.id):fav.add(T.id);LS.set('dc:fav',[...fav]);const b=$('#fv');b.classList.toggle('on',fav.has(T.id));b.textContent=fav.has(T.id)?'★ Favoride':'☆ Favorilere ekle';renderList()};
+ renderList();panel.scrollTop=0;if(!matchMedia('(min-width:900px)').matches)window.scrollTo(0,0);document.title=T.t+' · Dahiliye Cebi'}
+
+chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;cat=c.dataset.c;LS.set('dc:cat',cat);renderChips();renderList();if(!matchMedia('(min-width:900px)').matches&&location.hash){location.hash=''}});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderList();if(!matchMedia('(min-width:900px)').matches&&document.body.classList.contains('open')){document.body.classList.remove('open')}});
+$('#q').addEventListener('keydown',e=>{if(e.key=='Enter'){const r=filtered();if(r[0]){location.hash=r[0].id;e.target.blur()}}});
+document.addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+if(!byId[cat]&&cat!='all'&&cat!='fav'&&!CN[cat])cat='all';
+renderChips();
+const h0=location.hash.slice(1);
+if(byId[h0])show(h0);else if(matchMedia('(min-width:900px)').matches)show('kan-gazi');else show('');
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>renderList()).catch(()=>{})})}
+}
+</script>
+</body>
+</html>
