@@ -300,7 +300,7 @@ PubMed özeti okundu | Öneriler yayımlanmış özetten alındı; özette olmay
 Künye doğrulandı | Yayın ve DOI PubMed’de var, özette öneri yok; içerik yerleşik bilgi
 Yerleşik bilgi | Yeniden doğrulanmadı
 # Bilinen eksikler
-- **Baveno VIII:** tam metne erişilemedi. Eşikler özet ve ikincil kaynaklardan; sınır hastada özgün metne bak.
+- **Baveno VIII:** tam metne erişilemedi. CSPH ve rekompansasyon ölçütleri WGO incelemesiyle karşılaştırıldı, kalanı özet ve ikincil kaynaklardan; sınır hastada özgün metne bak.
 - **EASL HBV 2025:** tedavi eşikleri ikincil kaynaklardan doğrulandı.
 - **ECCO 2026 (ÜK tıbbi, enfeksiyon):** yeni ifadeler aktarılamadı.
 - Konu sayfalarındaki doz, skor ve yüzdelerin çoğu yerleşik bilgidir; satır satır yeniden denetlenmedi.

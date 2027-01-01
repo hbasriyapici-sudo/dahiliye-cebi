@@ -292,14 +292,16 @@ Kompanse, CSPH | ~%3 | **Karvedilol 6,25 → 12,5 mg**
 İlk dekompansasyon | ~%10–20 | Neden, asit/varis/HE tedavisi, nakil değerlendirmesi
 İleri dekompansasyon (2. olay, refrakter asit, yineleyen kanama/HE, SBP, HRS) | ~%40–60 | Nakil, TIPS, palyatif
 # CSPH ([[kaph]])
-- Dışlama: LSM ≤15 + trombosit ≥150. Doğrulama: LSM ≥25 (viral, alkol, obez olmayan MASLD) veya **dalak sertliği** (Baveno VIII’te 100 Hz ile >55 kPa; VII’de >50). Altın standart HVPG ≥10.
+- Dışlama: LSM ≤15 + trombosit ≥150. Doğrulama: LSM ≥25 (viral, alkol, obez olmayan MASLD) veya **dalak sertliği** (Baveno VIII’te 100 Hz ile >55 kPa; VII’de >50) veya doğrulanmış modelle **CSPH olasılığı ≥%75** (ANTICIPATE; obez MASLD’de ANTICIPATE-NASH; dalak ölçümü varsa NICER). Altın standart HVPG ≥10.
 - Tarama endoskopisi gereksiz: LSM <20 + trombosit >150, ya da zaten NSBB alıyor.
 # Herkese
 - HCC: 6 ayda US ± AFP. Aşı: HAV, HBV, influenza, pnömokok, COVID-19, RSV. DXA. Nütrisyon: protein 1,2–1,5 g/kg, gece öğünü. Kahve. Alkol/sigara yok.
 - İlaç: parasetamol ≤2 g/gün güvenli; **NSAİİ, aminoglikozid, ACEİ/ARB (asitte) yok**; PPI yalnız endikasyonla. [[n-ilac-siroz]]
 - Statin kompanse ve Child A–B’de KV endikasyonla güvenli; yalnız dekompansasyonu önlemek için Baveno VIII yeterli kanıt görmez.
-# Rekompansasyon (Baveno VII çekirdek)
-- Neden ortadan kalktı (HCV kür, HBV süpresyon, alkol yoksunluğu) + asit ve HE **ilaçsız** yok + 12 ay varis kanaması yok + albümin, INR, bilirubin stabil düzelme. Baveno VIII güncelledi: NSBB’yi kesmek için CSPH’nin çözüldüğü (HVPG <10) gösterilmelidir.
+# Rekompansasyon (Baveno VIII)
+- Dördü birden, **>6 ay kesintisiz**: neden kontrol altında (HCV kür, HBV süpresyon, alkol yoksunluğu) + görüntülemede **diüretiksiz asit yok** + tedavisiz klinik HE yok + (kanadıysa) yineleyen varis kanaması yok; ayrıca karaciğer işlevi **Child A5–A6** düzeyine dönmüş.
+- Baveno VII’de süre en az 12 aydı; eski çalışmaları okurken tanımı denetle.
+- Kür değildir: **HCC taraması sürer**. NSBB yalnız CSPH’nin çözüldüğü gösterilirse kesilir; bunu noninvaziv göstermenin kanıtı sınırlıdır.
 # Nakle sevk
 - MELD ≥15, ilk majör dekompansasyon, HCC ölçüt içinde. [[k-nakil]]
 ? **Neden trombosit portal basıncı gösterir?** Dalakta göllenme ve azalan trombopoetin; düşüş hızı dekompansasyonu öngörür.

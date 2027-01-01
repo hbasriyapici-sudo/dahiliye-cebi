@@ -330,21 +330,24 @@ KLV('g-vaskuler25','EASL: karaciğer damar hastalıkları','hep','budd chiari pv
 `);
 /* --- siroz --- */
 KLV('g-baveno8','Baveno VIII (ve Baveno VII çekirdeği)','siroz','csph karvedilol tips dalak sertliği rekompansasyon','Baveno uzlaşısı',2026,'10.1016/j.jhep.2026.07.030','i',`
-= Mart 2026 toplantısı, 272 ifade. Odak: dekompansasyonu önlemek, dalak sertliği, erken TIPS, rekompansasyon. **Tam metne erişilemedi**; aşağıdakiler özet ve ikincil kaynaklara dayanır.
+= Mart 2026 toplantısı, 272 ifade. Odak: dekompansasyonu önlemek, dalak sertliği, erken TIPS, rekompansasyon. **Tam metne erişilemedi**; aşağıdakiler özet ve ikincil kaynaklara, başta Dünya Gastroenteroloji Örgütü (WGO) incelemesine dayanır.
 # CSPH
 Karar | Ölçüt | Baveno VIII’te durum
 Dışla | LSM ≤15 kPa + trombosit ≥150 | Korunuyor
 Doğrula | LSM ≥25 kPa (viral, alkol, obez olmayan MASLD) | Korunuyor
 Doğrula | Dalak sertliği **>55 kPa (100 Hz)** | Yeni; VII’de >50
-Gri bölge | 12 ay sonra yeniden değerlendir, olasılık modelleri, HVPG | Yeni vurgu
+Doğrula | Modelle CSPH olasılığı **≥%75**: ANTICIPATE (LSM + trombosit), ANTICIPATE-NASH (+ VKİ; obez MASLD), NICER (LSM + dalak sertliği + trombosit + VKİ) | Yeni
+Gri bölge | 12 ay sonra yeniden değerlendir; HVPG | Yeni vurgu
 # Kompanse hastada
 - **Karvedilol** CSPH’de ilk dekompansasyonu önlemek için. Gastrik varisli kompanse hastada da.
 - **Statin:** dekompansasyonu önlemek amacıyla önermek için kanıt yetersiz (VII’ye göre geri adım).
 # Kanama
 - **Pre-emptif TIPS:** Child C 10–13; Child B >7 + aktif kanama; HVPG ≥20. ≤72 saat (ideal <24). Pencere kaçarsa C’de ≤2 hafta, B’de ≤1 hafta içinde yarar sürebilir (zayıf, yeni).
+- **Kardiyofundal varis (GOV2, IGV1) ayrı yol:** ilk hemostaz siyanoakrilat veya EUS eşliğinde tedavi, ardından erken ekip kararıyla kalıcı TIPS ± varis embolizasyonu.
 - İkincil korumada karvedilol + EBL’ye rağmen kanayan: TIPS.
 # Rekompansasyon
-- Ölçütler güncellendi. NSBB yalnız CSPH’nin çözüldüğü doğrulanırsa kesilir (ilaçsız HVPG <10).
+- **>6 ay kesintisiz** (VII’de ≥12 ay): neden kontrolü + görüntülemede diüretiksiz asit yok + tedavisiz HE yok + yineleyen varis kanaması yok + işlev Child A5–A6 düzeyinde.
+- HCC taraması sürer. NSBB yalnız CSPH’nin çözüldüğü doğrulanırsa kesilir (ilaçsız HVPG <10).
 # Baveno VII’den hatırlanacaklar (DOI 10.1016/j.jhep.2021.12.022)
 - Endoskopisiz güvenli grup: LSM <20 + trombosit >150. “Beşin kuralı”: 10–15–20–25 kPa.
 ? Neden dalak? Dalak sertliği portal basınçla birlikte hareket eder; karaciğer sertliği ise neden tedavi edilince inflamasyonla hızla düşüp yanıltır.

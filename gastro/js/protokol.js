@@ -32,7 +32,7 @@ PRT('p-varis','Akut varis kanaması','siroz','terlipressin oktreotid tips seftri
 - **Seftriakson 1 g/gün** (≤7 gün). Child A düşük riskte Baveno VIII çizgisinde kısaltma/vermeme tartışmalı.
 - Eritromisin 250 mg IV 30–120 dk önce (QT).
 # ≤12 saat | Endoskopi
-- Özofagus, GOV1: **EBL**. GOV2, IGV1: **siyanoakrilat** (± EUS koil). Birlikte PPI kısa.
+- Özofagus, GOV1: **EBL**. GOV2, IGV1: **siyanoakrilat** (± EUS koil), ardından erken ekip kararıyla TIPS ± embolizasyon (Baveno VIII). Birlikte PPI kısa.
 - Başarısız: özofageal **tam kaplı stent** (SX-Ella, ≤7 gün) > Sengstaken (≤24 saat) → **kurtarma TIPS**.
 # ≤72 saat | Pre-emptif TIPS kararı
 - **Child C 10–13**, ya da **Child B >7 + ilk endoskopide aktif kanama**, ya da HVPG ≥20: kaplı stentle ≤72 saat (ideal <24). Baveno VIII’e göre pencere kaçtıysa C’de 2 hafta, B + aktifte 1 hafta içinde yarar sürebilir (zayıf).

@@ -1,5 +1,5 @@
 // Gastro Rehberi service worker — içerik güncellendiğinde VERSION'ı artırın.
-const VERSION = 'gr-v1';
+const VERSION = 'gr-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './js/temel.js', './js/hesap.js', './js/protokol.js', './js/konu-ust.js', './js/konu-alt.js', './js/konu-kc.js', './js/konu-pb.js', './js/algoritma.js', './js/vaka.js', './js/kilavuz.js', './js/sinif.js', './js/app.js'];
 const FONTS = 'gr-fonts';
