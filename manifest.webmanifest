@@ -1,7 +1,7 @@
 {
   "name": "Dahiliye Cebi",
   "short_name": "Dahiliye Cebi",
-  "description": "Dahiliye asistanları için hesaplayıcılar ve acil protokoller.",
+  "description": "Dahiliye asistanları için konu anlatımları, acil protokoller, hesaplayıcılar ve bilgi notları.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

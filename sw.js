@@ -1,6 +1,7 @@
 // Dahiliye Cebi service worker — içerik güncellendiğinde VERSION'ı artırın.
-const VERSION = 'dc-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'dc-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
+  './js/temel.js', './js/hesap.js', './js/hesap-ek.js', './js/protokol.js', './js/protokol-ek.js', './js/konu-kardiyo-gogus.js', './js/konu-gastro.js', './js/konu-nefro.js', './js/konu-endo.js', './js/konu-hema-onko.js', './js/konu-enf-romato.js', './js/konu-diger.js', './js/konu-ek.js', './js/algoritma.js', './js/vaka.js', './js/bilgi.js', './js/app.js'];
 const FONTS = 'dc-fonts';
 
 self.addEventListener('install', e => {
@@ -25,12 +26,20 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  // Sayfa: önce ağ (güncel sürüm), çevrimdışıysa önbellek
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); return r; })
-      .catch(() => caches.match('./index.html')));
+  // Sayfa ve betikler: önce ağ (güncel sürüm), 3 sn içinde gelmezse veya çevrimdışıysa önbellek.
+  // Böylece index.html ile js dosyaları farklı sürümlerden karışmaz.
+  if (req.mode === 'navigate' || url.pathname.endsWith('.js')) {
+    const key = req.mode === 'navigate' ? './index.html' : req;
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      const net = fetch(req).then(r => { if (r.ok) c.put(key, r.clone()); return r; });
+      const hit = await c.match(key);
+      if (!hit) return net;
+      const late = new Promise(res => setTimeout(() => res(hit), 3000));
+      return Promise.race([net.then(r => r.ok ? r : hit), late]).catch(() => hit);
+    })());
     return;
   }
   // Diğer dosyalar: önce önbellek
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); return r; })));
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); } return r; })));
 });
