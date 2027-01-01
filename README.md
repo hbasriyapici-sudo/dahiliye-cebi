@@ -12,6 +12,8 @@ Dahiliye asistanları için mesai ve nöbette kullanılan, çevrimdışı çalı
 
 Klinik karar desteğidir, hekim değerlendirmesinin yerine geçmez. Hangi kılavuzun tam metinden, hangisinin ikincil özetten işlendiği uygulamadaki "Güncelleme kaydı ve kaynak durumu" sayfasında (`n-kaynak`) yazar. Veriler yalnız kullanıcının tarayıcısında durur; hasta kimliği girilmemelidir.
 
+> `gastro/` klasöründe bundan bağımsız ikinci bir uygulama vardır: **Gastro Rehberi**, gastroenteroloji uzmanı için. Ayrıntı: [gastro/README.md](gastro/README.md).
+
 ## Yapı
 
 Derleme adımı yoktur; dosyalar olduğu gibi yayımlanır.
