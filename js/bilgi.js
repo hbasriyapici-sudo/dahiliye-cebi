@@ -428,7 +428,7 @@ Lityum + NSAİİ, tiyazid, ACEi | Toksisite | Düzey
 `);
 
 BILGI('n-kaynak','Güncelleme kaydı ve kaynak durumu','genel','kılavuz sürüm kaynak doğrulama güncelleme tarihi sınırlılık','Bu kart uygulamanın kendi kaydıdır',`
-= Sürüm 2, Ocak 2027. Her sayfanın altında dayandığı kılavuz yazar. Bu kart hangi içeriğin **ne kadar doğrulandığını** açıkça gösterir.
+= Sürüm 3, Ocak 2027. Her sayfanın altında dayandığı kılavuz yazar. Bu kart hangi içeriğin **ne kadar doğrulandığını** açıkça gösterir.
 # Ne demek
 - **Tam metinden:** kılavuzun veya açık erişimli uygulama özetinin kendisi okundu.
 - **İkincil özetten:** kılavuzun tam metnine erişilemedi; dernek duyurusu, özet veya derleme üzerinden işlendi. Karar vermeden önce asıl metne bak.
@@ -441,10 +441,15 @@ Kalp yetmezliği | ESC 2026 | İkincil özet
 PE | AHA/ACC 2026 | İkincil özet
 KBH anemisi | KDIGO 2026 | İkincil özet
 Diyabet | ADA 2027 | İkincil özet
-DKA/HHS | ADA/EASD uzlaşısı 2024 | İkincil özet (K dozu doğrulandı)
+DKA/HHS | ADA/EASD uzlaşısı 2024 | Tam metinle karşılaştırıldı (şekiller hariç)
+Hiponatremi | Uzman paneli, CJASN 2024 | Tam metinle karşılaştırıldı
+KKB zehirlenmesi | Uzman uzlaşısı, CCM 2017 | Doz bölümleri tam metinden
+TTP (immün) | ISTH 2025 | Öneriler tam metinden
+HBV tedavi eşikleri | Kılavuz karşılaştırması, CMH 2026 | Derleme tam metninden
+Primer aldosteronizm | Endocrine Society 2025 | Yalnız özet
 KOAH | GOLD 2026 | İkincil özet
 Pnömoni | ATS 2025 | İkincil özet
-ITP / TTP | ASH 2026 / ISTH 2025 | İkincil özet
+ITP | ASH 2026 | İkincil özet
 RA, Behçet, PMR, LVV | EULAR 2025 güncellemeleri | İkincil özet
 FMF | EULAR/PReS 2024 | İkincil özet
 SLE | ACR 2025 | İkincil özet
@@ -453,7 +458,8 @@ HBV | EASL 2025 | İkincil özet
 İYE | IDSA 2025 | İkincil özet
 Resüsitasyon | ERC/AHA 2025 | İkincil özet
 # Bu sürümde değişenler
-- DKA: her litreye K **10–20 mmol** (önceki sürümde 20–30 yazıyordu).
+- **Sürüm 3:** 16 karar algoritması, 10 vaka, 14 yeni konu. DKA sıvı hızı, HHS insülin dozu ve hiponatremide 48 saat sınırı tam metne göre düzeltildi.
+- **DKA potasyumu:** sürüm 2’de “20–30 yanlış, 10–20 doğru” denmişti; bu fazla kesindi. Aynı raporun algoritması 10–20, gövde metni 20–30 mmol/L yazıyor. İkisi de protokolde gösteriliyor.
 - Septik şok: ≥65 yaşta OAB hedefi 60–65; HFNC ilk seçenek.
 - Kalp yetmezliği: “dekompanse” terimi, EF sınıfları ve tedavi sırası.
 - Andeksanet alfa ABD pazarından çekildi: Xa inhibitörü kanamasında PCC.

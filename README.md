@@ -3,6 +3,8 @@
 Dahiliye asistanları için mesai ve nöbette kullanılan, çevrimdışı çalışan cep başvurusu.
 
 - **Konu** anlatımları: özet, tanı ve tedavi, "neden, nasıl?", kritik noktalar
+- **Karar algoritmaları**: soru soru ilerleyen yatak başı yollar
+- **Vakalar**: kurgusal, gerekçeli çoktan seçmeli sorular
 - **Acil protokoller**: zaman çizelgesi hâlinde basamaklar ve dozlar
 - **Hesaplayıcılar**: sonuç, yorum ve sonraki adım
 - **Bilgi notları**: doz ayarı, antidot, sıvı, EKG, perioperatif ilaç, laboratuvar tabloları
@@ -19,6 +21,7 @@ Derleme adımı yoktur; dosyalar olduğu gibi yayımlanır.
 | `index.html` | Kabuk ve biçem |
 | `js/temel.js` | Yardımcılar, yandal listesi, içerik dili |
 | `js/konu-*.js` | Konu anlatımları (`KONU`) |
+| `js/algoritma.js`, `js/vaka.js` | Karar algoritmaları (`ALG`) ve vakalar (`VAKA`); dil `js/temel.js` içinde |
 | `js/protokol.js`, `js/protokol-ek.js` | Acil protokoller |
 | `js/hesap.js`, `js/hesap-ek.js` | Hesaplayıcılar |
 | `js/bilgi.js` | Bilgi notları (`BILGI`) |

@@ -1,5 +1,5 @@
 /* Arayüz */
-const KD={k:['Konu','Konular','Konu anlatımı'],p:['Protokol','Protokoller','Acil protokol'],c:['Hesap','Hesaplar','Hesaplayıcı'],n:['Bilgi','Bilgi notları','Bilgi notu']};
+const KD={k:['Konu','Konular','Konu anlatımı'],p:['Protokol','Protokoller','Acil protokol'],c:['Hesap','Hesaplar','Hesaplayıcı'],n:['Bilgi','Bilgi notları','Bilgi notu'],a:['Algoritma','Algoritmalar','Karar algoritması'],v:['Vaka','Vakalar','Vaka çalışması']};
 const ALL=[...DOC,...PROTO.map(x=>({...x,k:'p'})),...CALC.map(x=>({...x,k:'c'}))];
 const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
 const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/§[\w-]+/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
@@ -30,7 +30,7 @@ function parca(x,t){const i=x._f.indexOf(t);if(i<0||x._f.length!=x._b.length)ret
  return `<span class="sn">${a?'…':''}${esc(s.slice(0,k))}<mark>${esc(s.slice(k,k+t.length))}</mark>${esc(s.slice(k+t.length))}…</span>`}
 const sat=(x,ex='')=>`<a class="it${cur&&cur.id==x.id?' on':''}" href="#${x.id}"><span class="tt">${x.t}${ex}</span>${fav.has(x.id)?'<span class="st" aria-label="favori">★</span>':''}<span class="ty ${x.k}">${KD[x.k][0]}</span></a>`;
 function renderChips(){chips.innerHTML=[['all','Tümü'],['fav','Favoriler']].concat(CATS).map(([k,l])=>`<button type="button" class="chip${cat==k?' on':''}" data-c="${k}" aria-pressed="${cat==k}">${l}</button>`).join('');
- seg.innerHTML=[['all','Hepsi'],['k','Konu'],['p','Protokol'],['c','Hesap'],['n','Bilgi']].map(([k,l])=>`<button type="button" class="${kind==k?'on':''}" data-k="${k}" aria-pressed="${kind==k}">${l}</button>`).join('')}
+ seg.innerHTML=[['all','Hepsi'],['k','Konu'],['a','Algoritma'],['p','Protokol'],['c','Hesap'],['v','Vaka'],['n','Bilgi']].map(([k,l])=>`<button type="button" class="${kind==k?'on':''}" data-k="${k}" aria-pressed="${kind==k}">${l}</button>`).join('')}
 function renderList(){const r=ara();
  if(r){$('#cnt').textContent=r.length+' sonuç';
   if(!r.length){list.innerHTML=`<div class="empty">“${esc(q)}” için sonuç yok.${kind!='all'?' Tür süzgecini “Hepsi” yapmayı deneyin.':' Etken madde, hastalık veya kısaltmayla deneyin.'}</div>`+note();return}
@@ -41,15 +41,17 @@ function renderList(){const r=ara();
  const by=CATS.map(([k,l])=>[k,l,L.filter(x=>x.c==k)]).filter(g=>g[2].length);
  const katla=cat=='all';
  list.innerHTML=(katla&&kind=='all'?`<div class="mob">${hizli()}</div>`:'')+by.map(([k,l,a])=>katla?`<details class="gd" data-g="${k}"${acik.has(k)||(cur&&cur.c==k)?' open':''}><summary class="grp">${l}<span>${a.length}</span></summary>${a.map(x=>sat(x)).join('')}</details>`:`<div class="grp">${l}</div>`+a.map(x=>sat(x)).join('')).join('')+note()}
-const note=()=>`<p class="note">Klinik karar desteğidir; doz ve kararları güncel kılavuz, ürün bilgisi, kurum protokolü ve hastanın özellikleriyle doğrulayın. <a href="#n-kaynak">Kaynakların doğrulanma durumu</a>. Girdiğiniz değerler ve notlar yalnız bu cihazda saklanır.${navigator.serviceWorker&&navigator.serviceWorker.controller?'<span class="off">✓ Çevrimdışı kullanıma hazır · v2</span>':''}</p>`;
+const note=()=>`<p class="note">Klinik karar desteğidir; doz ve kararları güncel kılavuz, ürün bilgisi, kurum protokolü ve hastanın özellikleriyle doğrulayın. <a href="#n-kaynak">Kaynakların doğrulanma durumu</a>. Girdiğiniz değerler ve notlar yalnız bu cihazda saklanır.${navigator.serviceWorker&&navigator.serviceWorker.controller?'<span class="off">✓ Çevrimdışı kullanıma hazır · v3</span>':''}</p>`;
 
 /* ---------- ana sayfa ---------- */
 const NOBET=['p-arrest','p-sok','p-sepsis','p-aks','p-tasi','p-bradi','p-inme','p-hiperk','p-dka','p-ugib','p-entubasyon','n-nobet'],SIK=['kan-gazi','sodyum','infuzyon','vanko','egfr','meld','opioid','birim'];
+const ALGO=['a-sok','a-asitbaz','a-hipona','a-bilinc','a-gogus','a-aki'];
+const gunVaka=()=>{const V=ALL.filter(x=>x.k=='v'),d=new Date;return V[Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5))%V.length].id};
 const izg=a=>`<div class="qg">${a.map(id=>byId[id]).filter(Boolean).map(x=>`<a href="#${x.id}">${kisa(x.t)}</a>`).join('')}</div>`;
 function hizli(){const f=[...fav].filter(i=>byId[i]),s=LS.get('dc:son',[]).filter(i=>byId[i]).slice(0,4);
- return `${s.length?`<h2>Son bakılanlar</h2>${izg(s)}`:''}${f.length?`<h2>Favoriler</h2>${izg(f)}`:''}<h2>Nöbette ilk bakılacaklar</h2>${izg(NOBET)}<h2>Sık hesaplar</h2>${izg(SIK)}`}
+ return `${s.length?`<h2>Son bakılanlar</h2>${izg(s)}`:''}${f.length?`<h2>Favoriler</h2>${izg(f)}`:''}<h2>Nöbette ilk bakılacaklar</h2>${izg(NOBET)}<h2>Adım adım karar</h2>${izg(ALGO)}<h2>Günün vakası</h2>${izg([gunVaka()])}<h2>Sık hesaplar</h2>${izg(SIK)}`}
 const say=k=>ALL.filter(x=>x.k==k).length;
-const home=()=>`<div class="home"><h1>Dahiliye Cebi</h1><p class="meta">${say('k')} konu anlatımı, ${say('p')} acil protokol, ${say('c')} hesaplayıcı ve ${say('n')} bilgi notu. Aramaya “/” ile ulaşın; hastalık, ilaç veya kısaltma yazabilirsiniz.</p>${hizli()}</div>`;
+const home=()=>`<div class="home"><h1>Dahiliye Cebi</h1><p class="meta">${say('k')} konu anlatımı, ${say('a')} karar algoritması, ${say('p')} acil protokol, ${say('c')} hesaplayıcı, ${say('v')} vaka ve ${say('n')} bilgi notu. Aramaya “/” ile ulaşın; hastalık, ilaç veya kısaltma yazabilirsiniz.</p>${hizli()}</div>`;
 
 /* ---------- sayfalar ---------- */
 function head(T){return `<a class="back" href="#">← Listeye dön</a><div class="hd"><div><h1>${T.t}</h1><div class="meta">${CN[T.c]} · ${KD[T.k][2]}</div></div><button type="button" class="fav${fav.has(T.id)?' on':''}" id="fv">${fav.has(T.id)?'★ Favoride':'☆ Favorilere ekle'}</button></div>`}
@@ -60,12 +62,46 @@ const sil=k=>{try{localStorage.removeItem(k)}catch(e){}};
 const tablo=R=>{const[h,...r]=R,c=h.length;return `<div class="scroll" tabindex="0" role="region" aria-label="Tablo"><table class="tb dt"><thead><tr>${h.map(x=>`<th>${I(x)}</th>`).join('')}</tr></thead><tbody>${r.map(w=>`<tr>${Array.from({length:c},(_,i)=>i?`<td>${I(w[i]||'')}</td>`:`<th scope="row">${I(w[0]||'')}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`};
 function blok(x){let o='',u=false;for(const y of x){const li='l'in y||'w'in y;if(li&&!u){o+='<ul>';u=true}if(!li&&u){o+='</ul>';u=false}
  o+='l'in y?`<li>${I(y.l)}</li>`:'w'in y?`<li class="w">${I(y.w)}</li>`:y.t?tablo(y.t):`<p>${I(y.p)}</p>`}return o+(u?'</ul>':'')}
-function ilgili(T){const s=new Set,src=JSON.stringify([T.O,T.B,T.W,T.K]);for(const m of src.matchAll(/\[\[([\w-]+)/g))if(byId[m[1]]&&m[1]!=T.id)s.add(m[1]);
- for(const x of ALL)if(x.k=='k'&&x.B&&s.size<12&&JSON.stringify(x.B).includes('[['+T.id+']]'))s.add(x.id);return[...s].slice(0,12)}
+function ilgili(T){const s=new Set,src=T._s||JSON.stringify([T.O,T.B,T.W,T.K]);for(const m of src.matchAll(/\[\[([\w-]+)/g))if(byId[m[1]]&&m[1]!=T.id)s.add(m[1]);
+ for(const x of ALL)if(x.id!=T.id&&s.size<12&&(x.k=='a'||x.k=='v'?x._s:x.k=='k'?JSON.stringify(x.B):'').includes('[['+T.id+']]'))s.add(x.id);return[...s].slice(0,12)}
 function renderDoc(T){const r=ilgili(T);
  panel.innerHTML=head(T)+`<div class="doc"><p class="lead">${I(T.O)}</p>${T.K.length||r.length?`<aside class="rail">${T.K.length?`<section class="kr"><h2>Kritik noktalar</h2><ul>${T.K.map(x=>`<li>${I(x)}</li>`).join('')}</ul></section>`:''}${r.length?`<section class="rl"><h2>İlgili sayfalar</h2>${r.map(i=>`<a href="#${i}">${kisa(byId[i].t)}<span class="ty ${byId[i].k}">${KD[byId[i].k][0]}</span></a>`).join('')}</section>`:''}</aside>`:''}<div class="gov">${T.B.map(b=>`<section>${b.h?`<h2>${I(b.h)}</h2>`:''}${blok(b.x)}</section>`).join('')}${T.W.length?`<section class="ned"><h2>Neden, nasıl?</h2>${T.W.map(x=>`<p>${I(x)}</p>`).join('')}</section>`:''}${notum(T.id)}<p class="ref">Kaynak: ${T.ref}</p></div></div>`}
 function renderProto(T){
  panel.innerHTML=head(T)+(T.L?`<p class="lead">${bag(T.L)}</p>`:'')+`<div class="route">${T.S.map(([ph,ti,it])=>`<div class="stp"><div class="pt">${ph}</div><div class="pc">${ti?`<h3>${ti}</h3>`:''}<ul>${it.map(x=>`<li>${bag(x)}</li>`).join('')}</ul></div></div>`).join('')}</div>${notum(T.id)}<p class="ref">Kaynak: ${T.ref}</p>`}
+
+const iliski=T=>{const r=ilgili(T);return r.length?`<section class="rl"><h2>İlgili sayfalar</h2>${r.map(i=>`<a href="#${i}">${kisa(byId[i].t)}<span class="ty ${byId[i].k}">${KD[byId[i].k][0]}</span></a>`).join('')}</section>`:''};
+const krit=(T,h)=>T.K.length?`<section class="kr"><h2>${h}</h2><ul>${T.K.map(x=>`<li>${I(x)}</li>`).join('')}</ul></section>`:'';
+const git2=el=>{const b=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';el.scrollIntoView({block:'nearest',behavior:b})};
+
+/* karar algoritması: yanıtlanan adımlar özet satırına iner, dokununca o adıma dönülür */
+function renderAlg(T){const by=Object.fromEntries(T.N.map(n=>[n.ad,n]));let yol=[[T.N[0].ad,-1]];
+ const madde=n=>n.x.length?`<ul>${n.x.map(x=>x[0]=='!'?`<li class="w">${I(x.slice(1).trim())}</li>`:`<li>${I(x)}</li>`).join('')}</ul>`:'';
+ panel.innerHTML=head(T)+`<div class="akis"><p class="lead">${I(T.O)}</p><div id="ak"></div>${krit(T,'Kritik noktalar')}<details class="mn"><summary>Tüm dalları liste hâlinde göster</summary>${T.N.map(n=>`<section class="dal"><h3>${I(n.h)}</h3>${madde(n)}${n.o.length?`<p class="meta">${n.o.map(o=>`${I(o[0])} → <b>${I(by[o[1]].h)}</b>`).join('<br>')}</p>`:''}</section>`).join('')}</details>${iliski(T)}${notum(T.id)}<p class="ref">Kaynak: ${T.ref}</p></div>`;
+ const ak=$('#ak');
+ const ciz=odak=>{ak.innerHTML=yol.map(([a,s],i)=>{const n=by[a],son=i==yol.length-1;
+   if(!son)return `<button type="button" class="gec ${n.lv}" data-g="${i}"><span>${I(n.h).replace(/<\/?a[^>]*>/g,'')}</span><b>${I(n.o[s][0])}</b></button>${n.lv?`<details class="gd2"><summary>Bu adımda yapılacaklar</summary>${madde(n)}</details>`:''}`;
+   return `<section class="adim ${n.lv}" id="ad" tabindex="-1"><h2>${I(n.h)}</h2>${madde(n)}${n.w?`<p class="nd"><b>Neden?</b> ${I(n.w)}</p>`:''}${n.o.length?`<div class="sec">${n.o.map((o,j)=>`<button type="button" data-o="${j}">${I(o[0])}</button>`).join('')}</div>`:''}</section>`}).join('')+(yol.length>1?`<div class="fa"><button type="button" id="ag">Bir adım geri</button><button type="button" id="ab">Baştan başla</button></div>`:'');
+  const g=$('#ag'),b=$('#ab');if(g)g.onclick=()=>{yol.pop();yol[yol.length-1][1]=-1;ciz(1)};if(b)b.onclick=()=>{yol=[[T.N[0].ad,-1]];ciz(1)};
+  if(odak){const e=$('#ad');e.focus({preventScroll:true});git2(e)}};
+ ak.onclick=e=>{const o=e.target.closest('[data-o]'),g=e.target.closest('[data-g]');
+  if(o){const s=yol[yol.length-1],j=+o.dataset.o;s[1]=j;yol.push([by[s[0]].o[j][1],-1]);ciz(1)}
+  else if(g){yol=yol.slice(0,+g.dataset.g+1);yol[yol.length-1][1]=-1;ciz(1)}};
+ ciz()}
+
+/* vaka: her soruda önce yanıt, sonra tüm seçeneklerin gerekçesi */
+function renderVaka(T){const Y=[];
+ const onc=LS.get('dc:vk:'+T.id,null);
+ panel.innerHTML=head(T)+`<div class="akis"><p class="lead">${I(T.O)}</p>${onc!=null?`<p class="meta">Önceki sonucunuz: ${T.Q.length} sorudan ${onc} doğru.</p>`:''}<div id="vk"></div><div id="vs"></div>${notum(T.id)}<p class="ref">Kaynak: ${T.ref}<br>Kurgusal vakadır; gerçek bir hastaya ait değildir.</p></div>`;
+ const vk=$('#vk');
+ const soru=i=>{const q=T.Q[i],s=document.createElement('section');s.className='adim';s.tabIndex=-1;
+  s.innerHTML=`<h2>${i+1}. ${I(q.h)}</h2><div class="sec">${q.o.map((o,j)=>`<button type="button" data-o="${j}">${I(o.t).replace(/<\/?a[^>]*>/g,'')}</button>`).join('')}</div>`;
+  vk.appendChild(s);
+  s.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||Y[i]!=null)return;const c=+b.dataset.o;Y[i]=q.o[c].d?1:0;
+   s.querySelector('.sec').outerHTML=`<p class="snc ${Y[i]?'ok':'hi'}" role="status">${Y[i]?'Doğru':'Yanlış'}</p><ul class="cev">${q.o.map((o,j)=>`<li class="${o.d?'dg':j==c?'yn':''}"><b>${I(o.t)}</b>${o.d?' <em>doğru yanıt</em>':j==c?' <em>sizin yanıtınız</em>':''}<br>${I(o.n)}</li>`).join('')}</ul>${q.g?`<p class="nd"><b>Gidişat:</b> ${I(q.g)}</p>`:''}`;
+   if(i+1<T.Q.length)soru(i+1);else bitir()}};
+ const bitir=()=>{const p=Y.reduce((a,b)=>a+b,0);LS.set('dc:vk:'+T.id,p);
+  $('#vs').innerHTML=`<section class="ned"><h2>${T.Q.length} sorudan ${p} doğru</h2><div class="fa"><button type="button" id="vt">Vakayı yeniden çöz</button></div></section>${krit(T,'Bu vakadan kalan')}${iliski(T)}`;$('#vt').onclick=()=>{renderVaka(T);bagNot(T.id);bagFav(T);yukari()}};
+ soru(0)}
 
 function fieldHTML(T,f){
  if(f.t=='n')return `<label class="f"><span>${f.l}</span><span class="in"><input id="i-${f.id}" type="number" inputmode="decimal" step="${f.st||'any'}"><em id="u-${f.id}">${typeof f.u=='function'?'':f.u||''}</em></span></label>`;
@@ -119,13 +155,14 @@ function renderNotlar(msg){const F=serbest(),P0=sayfaNot(),k=Object.keys(P0);
   for(const i of Array.isArray(d.favori)?d.favori:[])if(byId[i])fav.add(i);LS.set('dc:fav',[...fav]);renderList();renderNotlar(c+' not geri yüklendi; mevcut notlar korundu.')}}
 
 /* ---------- gezinme ---------- */
+function bagFav(T){$('#fv').onclick=()=>{fav.has(T.id)?fav.delete(T.id):fav.add(T.id);LS.set('dc:fav',[...fav]);const b=$('#fv');b.classList.toggle('on',fav.has(T.id));b.textContent=fav.has(T.id)?'★ Favoride':'☆ Favorilere ekle';renderList()};}
 function show(id){const T=byId[id];const acikti=document.body.classList.contains('open');
  if(id=='notlarim'){if(!acikti)listY=scrollY;cur=null;document.body.classList.add('open');renderNotlar();renderList();yukari();document.title='Notlarım · Dahiliye Cebi';return}
  if(!T){cur=null;document.body.classList.remove('open');panel.innerHTML=home();renderList();document.title='Dahiliye Cebi';if(!wide())scrollTo(0,listY);return}
  if(!acikti)listY=scrollY;cur=T;document.body.classList.add('open');
  LS.set('dc:son',[id,...LS.get('dc:son',[]).filter(i=>i!=id)].slice(0,8));
- T.k=='c'?renderCalc(T):T.k=='p'?renderProto(T):renderDoc(T);bagNot(id);
- $('#fv').onclick=()=>{fav.has(T.id)?fav.delete(T.id):fav.add(T.id);LS.set('dc:fav',[...fav]);const b=$('#fv');b.classList.toggle('on',fav.has(T.id));b.textContent=fav.has(T.id)?'★ Favoride':'☆ Favorilere ekle';renderList()};
+ ({c:renderCalc,p:renderProto,a:renderAlg,v:renderVaka}[T.k]||renderDoc)(T);bagNot(id);
+ bagFav(T);
  const sy=list.parentNode.scrollTop;renderList();list.parentNode.scrollTop=sy;if(wide()){const o=list.querySelector('.it.on');if(o)o.scrollIntoView({block:'nearest'})}yukari();document.title=T.t+' · Dahiliye Cebi'}
 function yukari(){panel.scrollTop=0;if(!wide())scrollTo(0,0)}
 const listeyeDon=()=>{if(!wide()&&document.body.classList.contains('open')){listY=0;if(location.hash.length>1)location.hash='';else show('')}};

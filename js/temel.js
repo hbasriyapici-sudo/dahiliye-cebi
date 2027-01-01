@@ -35,3 +35,20 @@ function docAdd(k,id,t,c,tags,ref,src){const d={id,t,c,tags,ref,k,O:'',B:[],W:[]
   else{tab=null;S().x.push({p:l})}}
  d._b=src;DOC.push(d)}
 const KONU=(...a)=>docAdd('k',...a),BILGI=(...a)=>docAdd('n',...a);
+
+/* ---------- algoritma ve vaka dili ----------
+   ALG:  "= giriş"  "@ad | soru"  "@ad hi | sonuç" (hi/mid/ok renk)  "- madde"  "? neden"  "> seçenek | hedef"  "! uyarı"
+   VAKA: "= sunum"  "# soru"  "* doğru :: gerekçe"  "- yanlış :: gerekçe"  "+ gidişat"  "! ders" */
+function ALG(id,t,c,tags,ref,src){const d={id,t,c,tags,ref,k:'a',O:'',N:[],K:[],_s:src};let n;
+ for(const raw of src.split('\n')){const l=raw.trim();if(!l)continue;const m=l[0],r=l.slice(1).trim();
+  if(m=='=')d.O=r;else if(m=='@'){const[a,h]=r.split(/\s\|\s/),[ad,lv]=a.trim().split(' ');d.N.push(n={ad,lv:lv||'',h,x:[],w:'',o:[]})}
+  else if(m=='!')d.K.push(r);else if(m=='?')n.w=r;else if(m=='-')n.x.push(r);
+  else if(m=='>'){const i=r.lastIndexOf(' | ');n.o.push([r.slice(0,i).trim(),r.slice(i+3).trim()])}
+  else throw Error(id+': anlaşılmayan satır: '+l)}
+ d._b=[d.O,...d.N.flatMap(n=>[n.h,...n.x,n.w]),...d.K].filter(Boolean).join('\n');DOC.push(d)}
+function VAKA(id,t,c,tags,ref,src){const d={id,t,c,tags,ref,k:'v',O:'',Q:[],K:[],_s:src};let q;
+ for(const raw of src.split('\n')){const l=raw.trim();if(!l)continue;const m=l[0],r=l.slice(1).trim();
+  if(m=='=')d.O=r;else if(m=='#')d.Q.push(q={h:r,o:[],g:''});else if(m=='!')d.K.push(r);else if(m=='+')q.g=r;
+  else if(m=='*'||m=='-'){const[a,b]=r.split(' :: ');q.o.push({t:a,n:b,d:m=='*'})}
+  else throw Error(id+': anlaşılmayan satır: '+l)}
+ d._b=[d.O,...d.Q.flatMap(q=>[q.h,...q.o.map(o=>o.t+': '+o.n),q.g]),...d.K].filter(Boolean).join('\n');DOC.push(d)}

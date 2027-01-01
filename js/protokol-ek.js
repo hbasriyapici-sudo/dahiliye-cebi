@@ -303,7 +303,7 @@ PRT('p-digoksin','Digoksin zehirlenmesi','kardiyo','dijital fab bidirectional vt
 - Kalsiyum hiperkalemide rutin değil, ama “taş kalp” kanıtı zayıf; yaşamı tehdit eden hiperkalemi tablosunda digoksin kesin değilse esirgeme. Diyaliz digoksini uzaklaştırmaz. Fab sonrası toplam digoksin düzeyi anlamsızdır.
 `);
 
-PRT('p-bblok','β-bloker ve kalsiyum kanal blokeri zehirlenmesi','kardiyo','ccb verapamil amlodipin yüksek doz insülin glukagon lipid','AHA toksikoloji 2023 · St-Onge M, et al. Crit Care Med 2017',`
+PRT('p-bblok','β-bloker ve kalsiyum kanal blokeri zehirlenmesi','kardiyo','ccb verapamil amlodipin yüksek doz insülin glukagon lipid','AHA toksikoloji 2023 · St-Onge M, et al. Crit Care Med 2017 (doi 10.1097/CCM.0000000000002087; KKB dozları karşılaştırıldı)',`
 = Bradikardi + hipotansiyon. **Glukoz yüksek → KKB; normal/düşük → β-bloker.** Amlodipin vazodilatasyon, verapamil/diltiazem pompa ve ileti bozukluğu yapar. Başlangıçtaki iyi görünüm yanıltır (yavaş salınım).
 # 0–30 dk | Aynı anda
 - Aktif kömür ≤1–2 sa, yavaş salınımlıda barsak yıkama (hemodinami stabilse). Sıvı 500–1000 mL, aşırıya kaçma.
@@ -381,7 +381,7 @@ PRT('p-hipofosfat','Hipofosfatemi ve hipermagnezemi','nefro','fosfor replasman r
 - >4–5 mg/dL refleks kaybı, >8–10 solunum felci ve blok. **Ca glukonat 1–2 g IV**, Mg’yi kes, sıvı + furosemid, **diyaliz**.
 `);
 
-PRT('p-ttp','TTP ve trombotik mikroanjiyopati','hem','adamts13 plazmaferez kaplasizumab rituksimab hüs şistosit eculizumab','ISTH TTP 2020 + 2025 güncellemesi · KDIGO kompleman 2017–2025',`
+PRT('p-ttp','TTP ve trombotik mikroanjiyopati','hem','adamts13 plazmaferez kaplasizumab rituksimab hüs şistosit eculizumab','ISTH TTP 2020 + 2025 güncellemesi (doi 10.1016/j.jtha.2025.06.002; iTTP önerileri karşılaştırıldı) · KDIGO kompleman 2017–2025',`
 = Trombositopeni + MAHA (şistosit, LDH ↑, haptoglobin ↓, Coombs −) başka açıklama yoksa **TTP say, 4–8 saat içinde plazma değişimi**. Beşli bulgu aranmaz. [[plasmic]]
 # 0–1 saat | Kan al
 - **ADAMTS13 (plazma vermeden önce)**, yayma, LDH, haptoglobin, retikülosit, Coombs, INR/aPTT (**normal**; uzunsa DİK), kreatinin, **troponin**, HIV, HBV, gebelik, ANA, B12.

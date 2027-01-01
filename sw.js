@@ -1,7 +1,7 @@
 // Dahiliye Cebi service worker — içerik güncellendiğinde VERSION'ı artırın.
-const VERSION = 'dc-v2';
+const VERSION = 'dc-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
-  './js/temel.js', './js/hesap.js', './js/hesap-ek.js', './js/protokol.js', './js/protokol-ek.js', './js/konu-kardiyo-gogus.js', './js/konu-gastro.js', './js/konu-nefro.js', './js/konu-endo.js', './js/konu-hema-onko.js', './js/konu-enf-romato.js', './js/konu-diger.js', './js/bilgi.js', './js/app.js'];
+  './js/temel.js', './js/hesap.js', './js/hesap-ek.js', './js/protokol.js', './js/protokol-ek.js', './js/konu-kardiyo-gogus.js', './js/konu-gastro.js', './js/konu-nefro.js', './js/konu-endo.js', './js/konu-hema-onko.js', './js/konu-enf-romato.js', './js/konu-diger.js', './js/konu-ek.js', './js/algoritma.js', './js/vaka.js', './js/bilgi.js', './js/app.js'];
 const FONTS = 'dc-fonts';
 
 self.addEventListener('install', e => {

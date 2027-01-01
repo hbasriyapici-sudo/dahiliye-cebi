@@ -156,8 +156,8 @@ body.open .mini.on{display:flex;position:sticky;bottom:0;z-index:5;align-items:b
 /* v2: tür süzgeci, konu sayfaları, notlar */
 .bar{gap:12px 16px}
 .nl{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
-.seg{display:flex;gap:4px;padding:10px 12px;position:sticky;top:0;z-index:2;background:var(--sf);border-bottom:1px solid var(--line)}
-.seg button{flex:1;min-height:40px;padding:0 4px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-size:14px;font-weight:500;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px;position:sticky;top:0;z-index:2;background:var(--sf);border-bottom:1px solid var(--line)}
+.seg button{min-height:40px;padding:0 4px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-size:14px;font-weight:500;color:var(--mut)}
 .seg button.on{background:var(--tint);color:var(--coi);font-weight:600}
 summary.grp{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:8px 16px;cursor:pointer;list-style:none;font-size:15px;color:var(--ink);border-bottom:1px solid var(--line)}
 summary.grp::-webkit-details-marker{display:none}
@@ -213,7 +213,7 @@ textarea,.tx{width:100%;border:1px solid var(--line);border-radius:10px;backgrou
 .nots .fa{margin:8px 0 14px}
 @media(min-width:900px){
 .mob{display:none}
-div.grp,.gd[open] summary.grp{position:sticky;top:61px;background:var(--sf);z-index:1}
+div.grp,.gd[open] summary.grp{position:sticky;top:101px;background:var(--sf);z-index:1}
 }
 @media(min-width:1180px){
 .doc:has(.rail){grid-template-columns:minmax(0,1fr) 320px;column-gap:36px}
@@ -229,6 +229,32 @@ div.grp,.gd[open] summary.grp{position:sticky;top:61px;background:var(--sf);z-in
 .doc .lead{order:1}.kr{order:2}.gov{order:3}.rl{order:4}
 .tb.dt tbody th{min-width:88px}
 }
+/* v3: algoritma ve vaka */
+.akis{display:grid;gap:20px;max-width:820px}
+.akis>.lead{margin:0;max-width:none}
+#ak,#vk{display:grid;gap:10px}
+.adim{border:2px solid var(--coi);border-radius:14px;padding:18px 20px;scroll-margin:20px}
+.adim:focus{outline:none}
+.adim.hi{border-color:var(--hi)}.adim.mid{border-color:var(--mid)}
+.adim h2{font:700 22px/1.25 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+.adim.hi h2{color:var(--hit)}
+.adim ul,.dal ul,.gd2 ul{margin:0 0 10px;padding-left:18px}
+.adim li,.dal li,.gd2 li{margin:6px 0}
+.adim li.w,.dal li.w,.gd2 li.w{color:var(--hit);font-weight:500}
+.nd{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.sec{display:grid;gap:8px;margin-top:12px}
+.sec button{min-height:50px;padding:10px 16px;text-align:left;border:1px solid var(--coi);border-radius:10px;background:var(--tint);cursor:pointer;font-weight:600}
+.sec button:hover{background:var(--co);color:#fff}
+.gec{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between;width:100%;min-height:48px;padding:10px 16px;text-align:left;border:0;border-radius:10px;background:var(--sf);cursor:pointer}
+.gec span{color:var(--mut)}.gec b{font-weight:600}
+.gd2{padding:0 16px}.gd2 summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:var(--coi);font-weight:500}
+.dal{border-top:1px solid var(--line);padding:12px 0}.dal h3{margin:0 0 6px;font-size:17px}
+.snc{font:700 19px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 8px;color:var(--coi)}.snc.hi{color:var(--hit)}
+.adim .cev{list-style:none;padding:0;display:grid;gap:8px}
+.adim .cev li{margin:0;padding:10px 14px;border-radius:10px;background:var(--sf)}
+.adim .cev li.dg{background:var(--tint);border:2px solid var(--coi)}.adim .cev li.yn{border:2px solid var(--hi)}
+.cev em{font-style:normal;font-size:14px;color:var(--mut)}
+.ty.a,.ty.v{color:var(--coi)}
 </style>
 </head>
 <body>
@@ -257,6 +283,9 @@ div.grp,.gd[open] summary.grp{position:sticky;top:61px;background:var(--sf);z-in
 <script src="js/konu-hema-onko.js"></script>
 <script src="js/konu-enf-romato.js"></script>
 <script src="js/konu-diger.js"></script>
+<script src="js/konu-ek.js"></script>
+<script src="js/algoritma.js"></script>
+<script src="js/vaka.js"></script>
 <script src="js/bilgi.js"></script>
 <script src="js/app.js"></script>
 </body>
