@@ -1,5 +1,5 @@
 // Dahiliye Cebi service worker — içerik güncellendiğinde VERSION'ı artırın.
-const VERSION = 'dc-v5';
+const VERSION = 'dc-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png',
   './js/temel.js', './js/hesap.js', './js/hesap-ek.js', './js/protokol.js', './js/protokol-ek.js', './js/konu-kardiyo-gogus.js', './js/konu-gastro.js', './js/konu-nefro.js', './js/konu-endo.js', './js/konu-hema-onko.js', './js/konu-enf-romato.js', './js/konu-diger.js', './js/konu-ek.js', './js/algoritma.js', './js/vaka.js', './js/bilgi.js', './js/app.js'];
 const FONTS = 'dc-fonts';
@@ -26,8 +26,8 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  // gastro/ ve istanbul/ ayrı uygulamalardır, kendi önbelleklerini yönetir
-  if (['./gastro/', './istanbul/'].some(k => url.pathname.startsWith(new URL(k, self.location).pathname))) return;
+  // gastro/, lezzet/ ve istanbul/ ayrı uygulamalardır, kendi önbelleklerini yönetirler
+  if (['./gastro/', './lezzet/', './istanbul/'].some(d => url.pathname.startsWith(new URL(d, self.location).pathname))) return;
   // Sayfa ve betikler: önce ağ (güncel sürüm), 3 sn içinde gelmezse veya çevrimdışıysa önbellek.
   // Böylece index.html ile js dosyaları farklı sürümlerden karışmaz.
   if (req.mode === 'navigate' || url.pathname.endsWith('.js')) {
