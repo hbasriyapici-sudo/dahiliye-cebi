@@ -15,6 +15,8 @@ Klinik karar desteğidir, hekim değerlendirmesinin yerine geçmez. Hangi kılav
 > `gastro/` klasöründe bundan bağımsız ikinci bir uygulama vardır: **Gastro Rehberi**, gastroenteroloji uzmanı için. Ayrıntı: [gastro/README.md](gastro/README.md).
 >
 > `lezzet/` klasöründe de tıpla ilgisi olmayan üçüncü bir uygulama vardır: **Semt Sofrası**, İstanbul yeme içme rehberi. Ayrıntı: [lezzet/README.md](lezzet/README.md).
+>
+> `istanbul/` klasöründe dördüncü bir uygulama vardır: **Birlikte İstanbul**, etkinlik rehberi ve gün planlayıcı. Ayrıntı: [istanbul/README.md](istanbul/README.md).
 
 ## Yapı
 
