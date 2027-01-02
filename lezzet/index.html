@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Semt Sofrası</title>
+<meta name="claude:search" content="İstanbul için Türkçe gastronomi rehberi: 24 semtte lokanta, kebapçı, balıkçı, meyhane, fırın, tatlıcı, kahveci ve sokak lezzeti önerileri. Semte, türe, bütçeye ve duruma göre süzülür; lezzet sayfaları, balık takvimi, yürüyüş rotaları ve kişisel gidilecekler listesi vardır. Kırmızı pötikare masa örtüsü üstünde tıklanan tabaklarla açılır. Yeme içme rehberi, restoran önerisi, yemek haritası.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b92617">
+<meta name="description" content="İstanbul’da semt semt ne yenir, nerede yenir. Çevrimdışı da açılır.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Semt Sofrası">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sansita+Swashed:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Renkler esnaf lokantasından: pötikare örtünün kırmızısı, limon, Boğaz mavisi */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0d12);--ink:light-dark(#2a0f16,#f7e9e6);--mut:light-dark(#6d4b50,#c9a9a8);--line:light-dark(#ecd9d6,#43262b);--sf:light-dark(#fdeeea,#2a161b);--dom:#b92617;--dom2:#971b0f;--domi:light-dark(#b02113,#ff9c8a);--lim:#ffd83d;--mavi:light-dark(#1f6f9f,#175374);--tab:"Sansita Swashed",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--domi)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--tab);font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:clamp(26px,4vw,36px)}
+:focus-visible{outline:3px solid var(--domi);outline-offset:2px}
+svg{display:block}
+.w{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.w>*{max-width:1180px;margin-inline:auto}.w>p,.w>.tk{margin-inline:max(0px,(100% - 1180px)/2) auto}
+.gz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bt{white-space:nowrap}
+header{background:var(--dom);color:#fff;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px}
+header :focus-visible,.bant :focus-visible,nav :focus-visible{outline-color:var(--lim)}
+.ust{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.ad{font:700 29px/1.1 var(--tab);color:#fff;text-decoration:none;white-space:nowrap}
+.ara{flex:1 1 260px;position:relative}
+.ara input{width:100%;height:46px;border:0;border-radius:23px;padding:0 16px 0 44px;background:#fff;color:#2a0f16}
+.ara input::placeholder{color:#6d4b50}
+.ara svg{position:absolute;left:15px;top:13px;width:20px;height:20px;fill:none;stroke:#b92617;stroke-width:2.4;stroke-linecap:round}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--dom);display:flex;justify-content:center;padding:0 4px env(safe-area-inset-bottom,0px)}
+nav a{flex:1 1 0;max-width:150px;min-height:60px;display:grid;place-content:center;justify-items:center;gap:3px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{background:var(--lim);color:#2a0f16}
+@media(min-width:900px){body{padding-bottom:0}nav{position:static;padding:0 4vw;justify-content:center;background:var(--dom2)}nav a{min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}}
+/* masa örtüsü */
+.ortu{--k:22px;background:repeating-linear-gradient(0deg,light-dark(#d2301f59,#d2301f40) 0 var(--k),transparent var(--k) calc(2*var(--k))),repeating-linear-gradient(90deg,light-dark(#d2301f59,#d2301f40) 0 var(--k),transparent var(--k) calc(2*var(--k))),light-dark(#fff,#3a1015);padding-block:22px 26px}
+.tabaklar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 10px}
+@media(max-width:700px){.tabaklar{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}}
+.tb{border:0;background:none;padding:0;display:grid;justify-items:center;gap:0;align-content:start}
+.tb svg{width:min(100%,124px);transition:transform .18s;filter:none}
+.tb span{margin-top:-7px;position:relative;background:light-dark(#fff,#1b0d12);border-radius:5px;padding:3px 8px;font-size:clamp(13px,1.5vw,15px);font-weight:600;line-height:1.2;text-align:center}
+.tb:hover svg{transform:rotate(-6deg) scale(1.03)}
+.tb[aria-pressed=true] span{background:var(--lim);color:#2a0f16}
+.tb[aria-pressed=true] svg{transform:scale(1.08)}
+/* süzgeç */
+.suz{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px 8px;align-items:center}
+select,.g,.in{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+select{flex:1 1 150px;max-width:280px}
+.g{display:inline-flex;align-items:center;gap:7px;font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+.g:hover{border-color:var(--domi)}
+.g[aria-pressed=true]{background:var(--lim);border-color:var(--lim);color:#2a0f16}
+.g.ana{background:var(--dom);border-color:var(--dom);color:#fff}.g.ana:hover{background:var(--dom2)}
+.cip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px 12px}.cip::-webkit-scrollbar{display:none}.cip .g{flex:none}
+.say{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline;padding-block:10px 2px;color:var(--mut)}
+.say b{color:var(--ink);font-size:19px}
+.duz{background:none;border:0;padding:8px 0;min-height:44px;color:var(--domi);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* mekân satırı */
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:36px;padding:0;margin-block:0;list-style:none}
+.mk{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 14px;padding-block:18px;border-top:1px solid var(--line);align-content:start}
+.mk>svg{width:58px;grid-row:1/span 6}
+.mk h3{font-size:19px;line-height:1.25;font-weight:700}
+.mt{font-size:15px;color:var(--mut)}
+.ne{font-weight:600;padding-top:4px}
+.et{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
+.et span{font-size:13px;font-weight:600;border-radius:5px;padding:2px 7px;background:var(--sf)}
+.et .mi{background:var(--dom);color:#fff}.et .ty{background:var(--lim);color:#2a0f16}
+.is{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}.is .g{min-height:44px;font-size:15px}
+.is svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.g[aria-pressed=true] svg{fill:currentColor}
+/* seçim kartı */
+#secim:not(:empty){background:var(--lim);color:#2a0f16;border-radius:14px;padding:18px 20px;margin-block:8px 14px;position:relative}
+#secim .mk{border:0;padding:6px 0 0}#secim .mt{color:#2a0f16}#secim .et span{background:#fff;color:#2a0f16}#secim .et .mi{background:var(--dom);color:#fff}#secim .g{background:#fff;border-color:#fff;color:#2a0f16}#secim .g[aria-pressed=true]{background:#2a0f16;color:#fff;border-color:#2a0f16}
+/* bant ve bölümler */
+.bant{background:var(--dom);color:#fff;padding-block:26px 30px}.bant p{max-width:62ch;padding-top:10px;font-size:17px}.bant a{color:#fff}
+.bant .yn{font-weight:700;color:var(--lim)}
+.bol{padding-block:28px}.bol>p{max-width:66ch}
+.yk{display:grid;grid-template-columns:minmax(0,1fr) 74px minmax(0,1fr)}
+.yk h2{color:#fff}.yk>section{padding:26px max(16px,4vw)}
+.yk .av{background:var(--dom)}.yk .an{background:light-dark(#7c1a4a,#611439)}
+.yk .su{background:var(--mavi);display:grid;place-items:start center;overflow:clip}.yk .su span{position:sticky;top:36vh;margin-block:60px;writing-mode:vertical-rl;font:700 40px/1 var(--tab);color:#fff;letter-spacing:.06em}
+.yk a{display:block;color:#fff;text-decoration:none;padding-block:13px;border-top:1px solid #ffffff47}
+.yk a b{display:flex;justify-content:space-between;gap:12px;font-size:19px;line-height:1.25}.yk a b i{font-style:normal;font-weight:500;font-size:15px;white-space:nowrap}
+.yk a span{font-size:15px;display:block;padding-top:2px}.yk a:hover b{text-decoration:underline;text-underline-offset:4px}
+.yk h2{padding-bottom:16px}
+@media(max-width:700px){.yk{grid-template-columns:minmax(0,1fr)}.yk .su{height:64px;place-items:center}.yk .su span{position:static;margin:0;writing-mode:horizontal-tb;font-size:32px}}
+#yakin{padding-block:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#yakin:empty{display:none}
+.grup{font:700 24px/1.1 var(--tab);color:var(--domi);padding-block:26px 12px}
+.lz{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:36px}
+.lz article{border-top:1px solid var(--line);padding-block:20px}
+.lz h3{font:700 25px/1.15 var(--tab)}.lz p{padding-top:5px}.lz .z{font-size:15px;color:var(--mut)}
+.lz ul{list-style:none;margin:10px 0 0;padding:0}.lz li a{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;min-height:44px;font-weight:600;text-underline-offset:3px}.lz li i{font-style:normal;font-weight:400;color:var(--mut);font-size:15px}
+.tk{display:grid;gap:5px;margin-top:16px;max-width:820px}
+.tk>div{display:grid;grid-template-columns:82px repeat(12,minmax(0,1fr));gap:3px;align-items:center;font-weight:600}
+.tk i{height:24px;border-radius:4px;background:var(--sf)}.tk .a1{background:light-dark(#9cc9e2,#2f6c8d)}.tk .a2{background:var(--mavi)}:root[data-theme=dark] .tk .a2{background:#6ec3ee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tk .a2{background:#6ec3ee}}
+.tk .bu{outline:3px solid var(--lim)}.tk small{font-size:13px;text-align:center;font-weight:500;color:var(--mut)}.tk small.bu{outline:0;background:var(--lim);color:#2a0f16;border-radius:4px;font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px 48px}
+.ro article{padding-block:22px;border-top:1px solid var(--line)}
+.ro ol{list-style:none;margin:14px 0 16px;padding:0}.ro li{position:relative;padding:0 0 14px 30px}
+.ro li::before{content:"";position:absolute;left:4px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--dom)}
+.ro li:not(:last-child)::after{content:"";position:absolute;left:10px;top:20px;bottom:-6px;border-left:2px dashed var(--domi)}
+.ro li b{display:block}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;max-width:900px;margin-top:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}label select{max-width:none}.in{width:100%}textarea.in{padding:10px 12px;min-height:74px;resize:vertical}
+form .g{justify-self:start;align-self:end}
+.pu{display:flex;gap:0}.pu button{width:44px;height:44px;border:0;background:none;padding:8px}.pu svg{width:28px;height:28px;fill:none;stroke:var(--domi);stroke-width:1.8;stroke-linejoin:round}.pu .d svg{fill:var(--domi)}
+.mk label{padding-top:8px}
+.bos{background:var(--sf);border-radius:14px;padding:26px 22px;display:grid;gap:10px;justify-items:start}.bos p{max-width:60ch}
+footer{background:var(--sf);margin-top:34px;padding-block:28px 34px}footer p{max-width:74ch;padding-top:8px;font-size:15px}
+#msj{position:fixed;left:50%;translate:-50% 0;bottom:calc(82px + env(safe-area-inset-bottom,0px));background:#2a0f16;color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;z-index:9;border:1px solid #ffffff40;width:max-content;max-width:90vw}#msj:empty{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="w"><div class="ust">
+ <a class="ad" href="#kesfet">Semt Sofrası</a>
+ <div class="ara" role="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><input id="q" type="search" placeholder="Mekân, semt ya da yemek ara" aria-label="Mekân, semt ya da yemek ara" autocomplete="off"></div>
+</div></header>
+<nav id="nav" aria-label="Bölümler"></nav>
+<main id="ana"></main>
+<footer class="w"><div>
+ <h2>Listeye nasıl güvenmeli</h2>
+ <p>Seçki Ocak 2027’de derlendi. Michelin bilgisi 3 Aralık 2026’da açıklanan 2027 Türkiye seçkisine dayanır. Diğer adresler yerel yemek rehberlerinin arama özetlerinden derlendi; mekânlar yerinde denenmedi.</p>
+ <p><b>“Teyit et”</b> etiketi, mekânın bilinen bir klasik olduğunu ama bu taramada açık olduğuna dair yeni kaynak bulunamadığını gösterir. Saat, fiyat ve taşınma bilgisi için “Harita” düğmesiyle güncel kayda bakın.</p>
+ <p>Bütçe işaretleri yaklaşıktır: ₺ ayaküstü, ₺₺ rahat bir öğün, ₺₺₺ akşam yemeği, ₺₺₺₺ özel gün. Kapandığı için alınmayan: Efendy (son servis 16 Ağustos 2026).</p>
+</div></footer>
+<div id="msj" role="status"></div>
+<script src="js/veri.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
